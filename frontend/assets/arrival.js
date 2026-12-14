@@ -159,6 +159,8 @@
   const afterPaint = run => document.hidden ? run() : requestAnimationFrame(() => setTimeout(run))
   document.addEventListener('DOMContentLoaded', () => afterPaint(async () => {
     try { await loadSite() } catch { return retry('主页加载失败，请重试') }
+    // app.js 在下一轮任务挂载，排在它之后再检查。
+    await new Promise(resolve => setTimeout(resolve))
     mount = document.querySelector('#mount')
     const stage = mount?.querySelector('#home .opening-stage')
     if (!stage || mount.hasAttribute('v-cloak')) return retry('主页加载失败，请重试')
@@ -177,7 +179,8 @@
   function tick(now) {
     if (done) return
     if (now-lastFrame < (lite ? 40 : 16)) { frame=requestAnimationFrame(tick); return }
-    const elapsed = now-start
+    // 动画帧时间戳可能早于脚本记录的起点，负值会显示成 -1%。
+    const elapsed = Math.max(0, now-start)
     const step = Math.min(100, now-lastFrame)
     lastFrame = now
     if (!reduced) glimmer(elapsed/1000)

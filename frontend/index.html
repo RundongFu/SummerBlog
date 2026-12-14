@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="我是夏陌，一名金融工程专业的学生。来海边坐一会儿，听听《夜、萤火虫和你》，也和我分享一首你喜欢的歌。">
+  <meta name="theme-color" content="#091634">
   <title>夏陌 · 个人主页</title>
   <link rel="preload" as="image" href="assets/preview/tall.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
   <link rel="preload" as="image" href="assets/preview/wide.webp" media="not all and (max-aspect-ratio: 1/1)" fetchpriority="high">
@@ -254,8 +255,8 @@
       <canvas></canvas><canvas class="bay-night"></canvas><i></i>
     </div>
     <div class="paper">
-      <section id="contact"><h2><ink-heading label="联系我"></ink-heading></h2><dl><div v-for="item in contacts" :key="item.label"><dt>{{item.label}}</dt><dd><a v-if="item.email && item.value" :href="'mailto:'+item.value">{{item.value}}</a><template v-else-if="item.qq && item.value"><button class="qq-copy" aria-label="复制 QQ 号" @click="copyQQ(item.value)"><span id="qq-number">{{item.value}}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></svg></button><small role="status">{{copyStatus}}</small></template><span v-else>{{item.value || '待填写'}}</span></dd></div></dl></section>
-      <div class="profile-footer">
+      <section id="contact"><h2><ink-heading label="联系我"></ink-heading></h2><dl><div v-for="(item,i) in contacts" :key="item.label" v-reveal="i"><dt>{{item.label}}</dt><dd><a v-if="item.email && item.value" :href="'mailto:'+item.value">{{item.value}}</a><template v-else-if="item.qq && item.value"><button class="qq-copy" aria-label="复制 QQ 号" @click="copyQQ(item.value)"><span id="qq-number">{{item.value}}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></svg></button><small role="status">{{copyStatus}}</small></template><span v-else>{{item.value || '待填写'}}</span></dd></div></dl></section>
+      <div class="profile-footer" v-reveal="contacts.length">
         <div class="profile-links">
         <a class="family-entry" href="#projects" @click.prevent="jump('projects')"><svg aria-hidden="true"><use href="#down"/></svg>浏览个人项目</a>
         <a href="#home" @click.prevent="jump('home')" class="back"><svg><use href="#down"/></svg>回到海边</a>
@@ -309,7 +310,7 @@
     <div class="hobby-inner">
       <div class="hobby-intro">
         <h2 id="hobby-title"><ink-heading label="个人爱好"></ink-heading><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M29 2Q33 25 53 29Q34 32 29 56Q26 34 5 29Q25 26 29 2M53 41Q54 50 62 52Q54 54 53 62Q51 54 44 52Q51 50 53 41"/></svg></h2>
-        <div class="hobby-choices" role="group" aria-label="切换爱好">
+        <div class="hobby-choices" role="group" aria-label="切换爱好" v-reveal>
           <button v-for="(item,i) in hobbies" :key="item.title" :aria-pressed="i===hobbyIndex" @click="hobbyIndex=i" aria-controls="hobby-story"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="item.icon"/></svg>{{item.title}}</button>
         </div>
       </div>
@@ -320,7 +321,7 @@
         </div></transition>
         <svg viewBox="0 0 130 62"><path d="M4 41q17 -35 37 0t37 0t40 -4M62 20l7 -17M82 24l14 -11M44 22l-5 -14"/></svg>
       </div>
-      <div id="hobby-story" aria-live="polite">
+      <div id="hobby-story" aria-live="polite" v-reveal="1">
         <transition name="hobby-note" mode="out-in"><div :key="hobbyIndex">
           <h3>{{hobby.heading}}</h3><p>{{hobby.text}}</p>
           <button v-if="!hobby.target" class="hobby-link" data-play @click="toggle"><svg><use :href="playing?'#pause':'#play'"/></svg>{{playing?'暂停音乐':'一起听歌'}}</button>

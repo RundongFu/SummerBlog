@@ -264,8 +264,27 @@ const glassNav = {
   unmounted(nav) { nav.disposeGlass() }
 }
 
-createApp({
-  directives: { glassNav, nuzzle: shoreNuzzle, shoreFx: shoreEffects },
+// 栏目内容进入视口时依次浮现；数值为出场次序。不支持或减少动态效果时直接显示。
+const reveal = {
+  mounted(el, { value = 0 }) {
+    if (!window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    el.style.setProperty('--reveal-delay', 120 + value * 90 + 'ms')
+    el.classList.add('reveal')
+    el.revealObserver = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      el.classList.add('revealed')
+      el.revealObserver.disconnect()
+    }, { threshold: .2 })
+    el.revealObserver.observe(el)
+  },
+  unmounted(el) { el.revealObserver?.disconnect() }
+}
+
+// 模板编译与首次挂载各占一段任务，避免开场动画里出现一整段长帧。
+const render = Vue.compile(document.getElementById('mount').innerHTML)
+setTimeout(() => createApp({
+  render,
+  directives: { glassNav, reveal, nuzzle: shoreNuzzle, shoreFx: shoreEffects },
   components: { CircularGallery, StarrySky, CoastAir, InkHeading, InkSignature: { props: ['part'], template: '#ink-signature' } },
   setup() {
     const uptime = useSiteUptime()
@@ -303,7 +322,7 @@ createApp({
     const projects = [
       {
         title: '四季海岸', type: '个人主页', tech: 'Vue 3 · Canvas', home: true,
-        cover: 'assets/folio-seasons.webp', url: 'https://github.com/RundongFu/about',
+        cover: 'assets/folio-seasons.webp', url: 'https://github.com/RundongFu/SummerBlog',
         intro: '把大连的天气、海边的四季和一首歌，画进我的主页。',
         notes: ['我想让每次来访的人，都能看到一片稍有不同的海。这里的天空跟随大连的天气，入夜后，海边的萤火会随音乐忽明忽暗。', '在首页点开天气，选中「星月夜」，就能看见旋涡一笔一笔铺满夜空。']
       },
@@ -345,23 +364,28 @@ createApp({
     const hobbiesSection = ref(null)
     const projectsSection = ref(null)
     const activeSection = ref('')
-    let compactPlayer = false
+    let compactPlayer = false, belowHome = false
     function syncSection() {
       const middle = innerHeight / 2
       const id = familySection.value.getBoundingClientRect().top <= middle ? 'family'
         : hobbiesSection.value.getBoundingClientRect().top <= middle ? 'hobbies'
         : projectsSection.value.getBoundingClientRect().top <= middle ? 'projects' : ''
+      // 手机上离开首页后收起播放器，联系我也算在内；只在进出时切换，手动展开后不会被再次收起。
+      const below = !!id || document.getElementById('contact-area').getBoundingClientRect().top <= middle
+      if (below !== belowHome || id !== activeSection.value) {
+        belowHome = below
+        if (below && matchMedia('(max-width: 760px)').matches) {
+          if (playerOpen.value) {
+            compactPlayer = true
+            playerOpen.value = false
+          }
+        } else if (compactPlayer) {
+          playerOpen.value = true
+          compactPlayer = false
+        }
+      }
       if (id === activeSection.value) return
       activeSection.value = id
-      if (['projects', 'hobbies', 'family'].includes(id) && matchMedia('(max-width: 760px)').matches) {
-        if (playerOpen.value) {
-          compactPlayer = true
-          playerOpen.value = false
-        }
-      } else if (compactPlayer) {
-        playerOpen.value = true
-        compactPlayer = false
-      }
       document.title = id === 'family' ? '友链 · 夏陌' : id === 'hobbies' ? '个人爱好 · 夏陌' : id === 'projects' ? '个人项目 · 夏陌' : homeTitle
       if (id) history.replaceState(null, '', '#' + id)
       else if (['#family', '#projects', '#hobbies'].includes(location.hash)) history.replaceState(null, '', aboutOpen.value ? '#profile' : '#home')
@@ -378,7 +402,9 @@ createApp({
         document.getElementById(id).scrollIntoView({ behavior:'instant' })
       }
       const backdrops = document.querySelectorAll('.folio-sky,.hobby-horizon')
-      if (window.IntersectionObserver) {
+      // 开场期间不请求下方栏目的大背景，把带宽留给首页画面。
+      function watchBackdrops() {
+        if (!window.IntersectionObserver) return backdrops.forEach(el => el.classList.add('near'))
         backdropObserver = new IntersectionObserver(entries => {
           for (const entry of entries) if (entry.isIntersecting) {
             entry.target.classList.add('near')
@@ -386,7 +412,9 @@ createApp({
           }
         }, {rootMargin:'500px 0px'})
         backdrops.forEach(el => backdropObserver.observe(el))
-      } else backdrops.forEach(el => el.classList.add('near'))
+      }
+      if (document.getElementById('arrival')) window.addEventListener('arrival-end', watchBackdrops, {once:true, signal:homeEvents.signal})
+      else watchBackdrops()
       syncSection()
       window.addEventListener('scroll', syncSection, { passive:true })
       window.addEventListener('resize', syncSection)
@@ -427,12 +455,12 @@ createApp({
       card.style.removeProperty('--py')
     }
 
-    // 填入愿意公开的账号。留空时页面显示“待填写”。
+    // 填入愿意公开的账号。留空的一项不显示。
     const contacts = [
       { label: '邮箱', value: '3372795647@qq.com', email: true },
       { label: '微信', value: '' },
       { label: 'QQ', value: '3372795647', qq: true },
-    ]
+    ].filter(item => item.value)
 
     const playlist = [
       { id:'night', name:'夜、萤火虫和你', artist:'AniFace', mood:'雨夜', cover:'night-rain' },
@@ -588,6 +616,11 @@ createApp({
       target.scrollIntoView({behavior:smooth ? 'smooth' : 'instant', block:id === 'contact' ? 'center' : 'start'})
       if (!homeTab) target.focus({preventScroll:true})
       if (!['family', 'hobbies', 'projects'].includes(id)) history.replaceState(null,'','#'+id)
+      // 平滑滚动途经下方栏目时，地址会被逐段改写；停稳后恢复为联系我。
+      if (id === 'contact') window.addEventListener('scrollend', () => {
+        const box = target.getBoundingClientRect()
+        if (box.top < innerHeight && box.bottom > 0) history.replaceState(null,'','#contact')
+      }, {once:true})
     }
     const duration = ref(0)
     const position = ref(0)
@@ -667,4 +700,4 @@ createApp({
 
     return { shore, hobbies, hobby, hobbyIndex, hobbiesSection, activeSection, projects, projectsSection, projectDialog, selectedProject, showProject, beam, starry, preview, weather, weatherBox, signatureKey, profileName, uptime, familySection, copyStatus, copyQQ, revealName, hideName, cardTilt, resetCard, modes, mode, night, choose, scene, halo, bars, reactiveArt, jump, aboutOpen, aboutPanel, contacts, playerOpen, playerTrigger, playerClose, openPlayer, closePlayer, dock, listTrigger, hideList, listOpen, playlist, song, selectSong, following, followWeather, volume, muted, setVolume, toggleMuted, audio, playing, duration, position, musicMessage, sync, onPlay, toggle, seek, formatTime }
   },
-}).mount('#mount')
+}).mount('#mount'))
