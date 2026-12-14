@@ -31,6 +31,8 @@
     clearTimeout(limit)
     limit = setTimeout(clear, duration + 500)
     cover.classList.add('departing')
+    // 遮罩自下而上揭开，扫到首页标题附近时再开始手写签名。
+    setTimeout(() => cover.classList.add('writing'), duration * .45)
     // 两端各用五分之一时间加减速，中段保持匀速。
     const curve = 'linear(0, .0078125 5%, .03125 10%, .0703125 15%, .125 20%, .875 80%, .9296875 85%, .96875 90%, .9921875 95%, 1)'
     const easing = CSS.supports('animation-timing-function', curve) ? curve : 'ease-in-out'

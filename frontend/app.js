@@ -366,7 +366,7 @@ setTimeout(() => createApp({
     const hobbiesSection = ref(null)
     const projectsSection = ref(null)
     const activeSection = ref('')
-    let compactPlayer = false, belowHome = false
+    let compactPlayer = false, belowHome = false, awayFromHome = false
     const showBackTop = ref(false)
     function syncSection() {
       const middle = innerHeight / 2
@@ -376,6 +376,13 @@ setTimeout(() => createApp({
       // 手机上离开首页后收起播放器，联系我也算在内；只在进出时切换，手动展开后不会被再次收起。
       const below = !!id || document.getElementById('contact-area').getBoundingClientRect().top <= middle
       showBackTop.value = below
+      // 往下离开首页时收起关于我，往回滑看到的直接是首页。
+      const away = scrollY > innerHeight * .3
+      if (away && !awayFromHome && aboutOpen.value) {
+        aboutOpen.value = false
+        if (location.hash === '#profile') history.replaceState(null, '', '#home')
+      }
+      awayFromHome = away
       if (below !== belowHome || id !== activeSection.value) {
         belowHome = below
         if (below && matchMedia('(max-width: 760px)').matches) {
@@ -395,6 +402,56 @@ setTimeout(() => createApp({
       else if (['#family', '#projects', '#hobbies'].includes(location.hash)) history.replaceState(null, '', aboutOpen.value ? '#profile' : '#home')
     }
     const homeEvents = new AbortController()
+    // 首页顶部往下滑先展开关于我，再往下才滚到联系我；在关于我顶部往上滑回到首页。
+    function flipAbout() {
+      const on = homeEvents.signal
+      let lockUntil = 0, touchY = null
+      const atTop = () => scrollY < 2 && !document.getElementById('arrival')
+      // 面板自身还能朝这个方向滚动时，交给面板。
+      const panelScrolls = (target, down) => {
+        const el = aboutPanel.value
+        if (!aboutOpen.value || !(target instanceof Node) || !el.contains(target)) return false
+        return down ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0
+      }
+      function flip(down, target) {
+        if (!atTop() || panelScrolls(target, down) || down === aboutOpen.value) return false
+        jump(down ? 'profile' : 'home')
+        return true
+      }
+      window.addEventListener('wheel', event => {
+        if (event.ctrlKey || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return
+        const now = performance.now()
+        // 切换后吞掉触控板的惯性滚动，避免一口气冲过关于我。
+        if (now < lockUntil) {
+          event.preventDefault()
+          lockUntil = Math.max(lockUntil, now + 180)
+          return
+        }
+        if (event.deltaY && flip(event.deltaY > 0, event.target)) {
+          event.preventDefault()
+          lockUntil = now + 700
+        }
+      }, { passive:false, signal:on })
+      window.addEventListener('touchstart', event => { touchY = event.touches.length === 1 ? event.touches[0].clientY : null }, { passive:true, signal:on })
+      window.addEventListener('touchmove', event => {
+        if (touchY === null) return
+        if (touchY === false) return event.cancelable && event.preventDefault()
+        const dy = touchY - event.touches[0].clientY
+        if (Math.abs(dy) < 24) return
+        // 本次手势已用于切换，剩下的移动不再滚动页面。
+        if (flip(dy > 0, event.target)) {
+          touchY = false
+          if (event.cancelable) event.preventDefault()
+        } else touchY = null
+      }, { passive:false, signal:on })
+      window.addEventListener('keydown', event => {
+        const down = ['ArrowDown', 'PageDown', ' '].includes(event.key) && !event.shiftKey
+        const up = ['ArrowUp', 'PageUp'].includes(event.key) || (event.key === ' ' && event.shiftKey)
+        if ((!down && !up) || event.altKey || event.ctrlKey || event.metaKey) return
+        if (event.target.closest?.('input,textarea,select,button,[contenteditable],[role=slider],dialog,.gallery')) return
+        if (flip(down, event.target)) event.preventDefault()
+      }, { signal:on })
+    }
     let backdropObserver
     onMounted(async () => {
       // 等 Vue 移除 v-cloak 后再测量各区位置。
@@ -419,6 +476,7 @@ setTimeout(() => createApp({
       }
       if (document.getElementById('arrival')) window.addEventListener('arrival-end', watchBackdrops, {once:true, signal:homeEvents.signal})
       else watchBackdrops()
+      flipAbout()
       syncSection()
       window.addEventListener('scroll', syncSection, { passive:true })
       window.addEventListener('resize', syncSection)

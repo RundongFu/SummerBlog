@@ -40,6 +40,8 @@ h1{position:relative;font-size:min(13.6vw,20svh);width:fit-content;line-height:1
 @media(prefers-reduced-motion:no-preference){
   .hero-name .signature path,.name-zh .signature path,.ink-heading.writing path{stroke-dasharray:1 1;animation:ink-stroke var(--time) var(--start) cubic-bezier(.31,.12,.53,.98) backwards}
   .opening-stage:not(.about-open) .name-zh path{animation:none}
+  /* 开场画面还盖着首页标题时先停在第一笔，揭开到标题附近再开始书写。 */
+  html:has(#arrival:not(.writing)) .hero-name .signature path{animation-play-state:paused}
   @keyframes ink-stroke{0%{stroke-dashoffset:1;opacity:0}2%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
 }
 .sun{position:absolute;right:-.53em;top:-.05em;width:.53em;height:.53em;color:#ffb01b;transform:rotate(8deg)}
@@ -453,7 +455,7 @@ dt{font-weight:bold}dd{margin-top:4px;color:#4e7186;overflow-wrap:anywhere}dd a{
   --top:max(98px,12svh);--bottom:max(118px,20svh);--ease:cubic-bezier(.22,.72,.22,1);
   position:absolute;z-index:4;top:var(--top);bottom:var(--bottom);left:min(10vw,220px);
   width:min(44vw,560px);height:fit-content;max-height:calc(100% - var(--top) - var(--bottom));margin-block:auto;
-  padding:clamp(26px,2.7vw,42px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;outline:none;
+  padding:clamp(26px,2.7vw,42px);overflow:auto;scrollbar-width:thin;outline:none;
   color:#123652;background-color:rgba(250,254,253,.68);background-image:linear-gradient(135deg,#fff2,transparent 60%);
   border:1px solid #ffffff8f;border-radius:32px;box-shadow:inset 0 1px 0 #ffffff21,0 16px 58px #0923441f;
   -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
