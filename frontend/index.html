@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="我是夏陌，一名金融工程专业的学生。来海边坐一会儿，听听《夜、萤火虫和你》，也和我分享一首你喜欢的歌。">
+  <meta name="description" content="我是夏陌，一名金融工程专业的学生。来海边坐一会儿，听听《夜、萤火虫和你》，再带走一张大连海边的明信片。">
   <meta name="theme-color" content="#091634">
   <title>夏陌 · 个人主页</title>
   <link rel="preload" as="image" href="assets/preview/tall.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
@@ -84,6 +84,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="assets/projects.css">
   <link rel="stylesheet" href="assets/hobbies.css">
+  <link rel="stylesheet" href="assets/visitor.css">
   <script src="assets/vue.global.prod.js"></script>
   <script src="assets/profile-bay.js"></script>
   <script src="assets/rhythm.js"></script>
@@ -91,7 +92,9 @@
   <script src="assets/weather.js"></script>
   <script src="assets/starry.js"></script>
   <script src="assets/circular-gallery.js"></script>
+  <script src="assets/github-projects.js"></script>
   <script src="assets/shore-life.js"></script>
+  <script src="assets/postcard.js"></script>
   <script src="app.js"></script>
 </template>
 
@@ -111,8 +114,8 @@
   <div class="gallery" role="region" aria-label="个人项目画廊" aria-roledescription="轮播图" @keydown="keyMove">
     <div ref="track" class="gallery-track" @pointerdown="start" @pointermove="move" @pointerup="end"
          @pointercancel="end" @lostpointercapture="end" @wheel="wheel" @dragstart.prevent>
-      <button v-for="(item, i) in items" :key="item.title" type="button" class="gallery-card"
-              :tabindex="i === active ? 0 : -1" :aria-label="(item.preview ? '预览图片：' : '查看项目：') + item.title"
+      <button v-for="({item, i, copy}, slot) in slides" :key="copy + item.title" type="button" class="gallery-card"
+              :tabindex="slot === activeSlot ? 0 : -1" :aria-hidden="copy !== 1 && slot !== activeSlot" :aria-label="(item.preview ? '预览图片：' : '查看项目：') + item.title"
               aria-haspopup="dialog" @click="open($event, i)">
         <span class="gallery-print">
           <img loading="lazy" fetchpriority="low" :src="item.cover" draggable="false" alt="">
@@ -129,7 +132,7 @@
   </div>
 </template>
 <div id="mount" v-cloak inert>
-<div id="app" :class="{night, sweeping:beam}" :data-view="weather.current.view" :data-section="activeSection">
+<div id="app" :class="{night, sweeping:beam}" :data-view="weather.current.view" :data-section="activeSection || (showBackTop ? 'contact' : null)">
   <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="outward" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
@@ -256,7 +259,29 @@
     </div>
     <div class="paper">
       <section id="contact"><h2><ink-heading label="联系我"></ink-heading></h2><dl><div v-for="(item,i) in contacts" :key="item.label" v-reveal="i"><dt>{{item.label}}</dt><dd><a v-if="item.email && item.value" :href="'mailto:'+item.value">{{item.value}}</a><template v-else-if="item.qq && item.value"><button class="qq-copy" aria-label="复制 QQ 号" @click="copyQQ(item.value)"><span id="qq-number">{{item.value}}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></svg></button><small role="status">{{copyStatus}}</small></template><span v-else>{{item.value || '待填写'}}</span></dd></div></dl></section>
-      <div class="profile-footer" v-reveal="contacts.length">
+      <div class="visitor-corner">
+        <article class="visitor-card" aria-labelledby="song-share-title" v-reveal="contacts.length">
+          <span class="song-cover" :class="{spinning:recommendedPlaying}" :style="{backgroundImage:'url(assets/preview/'+recommended.cover+'.webp)'}" aria-hidden="true"></span>
+          <div>
+            <h3 id="song-share-title"><small>分享一首歌</small>《{{recommended.name}}》</h3>
+            <p>{{recommended.artist}} · {{recommendNote}}</p>
+            <div class="visitor-actions">
+              <button type="button" class="listen" data-play @click="playRecommended"><svg aria-hidden="true"><use :href="recommendedPlaying?'#pause':'#play'"/></svg>{{recommendedPlaying?'暂停':'播放这首'}}</button>
+              <button type="button" class="visitor-ghost" @click="shareRecommended"><svg aria-hidden="true"><use href="#outward"/></svg>分享给朋友</button>
+              <small role="status">{{shareStatus}}</small>
+            </div>
+          </div>
+        </article>
+        <article class="visitor-card postcard-entry" aria-labelledby="postcard-entry-title" v-reveal="contacts.length+1">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="12" width="54" height="40" rx="4"/><path d="M41 19h11v13H41zM11 24h22M11 31h18M11 38h22M11 45h12"/></svg>
+          <div>
+            <h3 id="postcard-entry-title"><small>寄一张明信片</small>此刻大连的海</h3>
+            <p>留下你的昵称，用现在的天气和海景做成一张明信片。</p>
+            <div class="visitor-actions"><button type="button" class="listen" @click="postcard.open()">制作明信片</button></div>
+          </div>
+        </article>
+      </div>
+      <div class="profile-footer" v-reveal="contacts.length+2">
         <div class="profile-links">
         <a class="family-entry" href="#projects" @click.prevent="jump('projects')"><svg aria-hidden="true"><use href="#down"/></svg>浏览个人项目</a>
         <a href="#home" @click.prevent="jump('home')" class="back"><svg><use href="#down"/></svg>回到海边</a>
@@ -282,7 +307,7 @@
           <g stroke-width="1.4"><path fill="#fffdf1" d="M227 25L310 6 269 69 256 43Z"/><path fill="#92cdea" d="M256 43L310 6 262 51 251 63Z"/><path fill="#487ba8" d="M251 63L262 51 265 57Z"/></g>
         </svg>
       </div>
-      <circular-gallery :items="projects" @open="showProject"></circular-gallery>
+      <circular-gallery :key="projectsVersion" :items="projects" @open="showProject"></circular-gallery>
       <a class="folio-next" href="#hobbies" @click.prevent="jump('hobbies')">看看我的爱好<svg><use href="#down"/></svg></a>
     </div>
     <dialog ref="projectDialog" class="project-dialog" aria-labelledby="work-title" @click.self="projectDialog.close()">
@@ -399,6 +424,20 @@
       </div>
     </div></transition>
   </aside>
+  <transition name="back-top"><button v-if="showBackTop" type="button" class="back-top" aria-label="返回页首" @click="jump('home')"><svg aria-hidden="true"><use href="#down"/></svg><span>返回页首</span></button></transition>
+  <dialog :ref="el => postcard.dialog = el" class="postcard-dialog" aria-labelledby="postcard-title" @click.self="postcard.close()">
+    <form @submit.prevent="postcard.save()">
+      <button type="button" class="folio-close" aria-label="关闭明信片" @click="postcard.close()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+      <h3 id="postcard-title">制作一张明信片</h3>
+      <p>背景是你此刻看到的海岸，图片只在你的浏览器里生成，不会上传。</p>
+      <label class="postcard-name">你的昵称<input v-model="postcard.name" @input="postcard.redraw()" maxlength="16" autocomplete="nickname" placeholder="远方的朋友"></label>
+      <canvas :ref="el => postcard.canvas = el" :width="postcard.width" :height="postcard.height" role="img" :aria-label="'明信片预览：致'+(postcard.name.trim()||'远方的朋友')"></canvas>
+      <div class="visitor-actions">
+        <button type="submit" class="listen" :disabled="postcard.busy">保存明信片</button>
+        <small role="status">{{postcard.status}}</small>
+      </div>
+    </form>
+  </dialog>
 </div>
 </div>
 </body>

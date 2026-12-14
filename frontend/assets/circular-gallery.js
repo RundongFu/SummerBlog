@@ -4,10 +4,13 @@ const CircularGallery = {
   emits: ['open'],
   template: '#circular-gallery',
   setup(props, { emit }) {
-    const track = Vue.ref(null), active = Vue.ref(0)
+    const track = Vue.ref(null), active = Vue.ref(0), activeSlot = Vue.ref(count())
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-    const count = props.items.length
-    const wrap = n => ((n % count) + count) % count
+    function count() { return props.items.length }
+    // 左右各复制一组卡片，换边发生在画面外，滚动看起来没有尽头。
+    const slides = Vue.computed(() => [0, 1, 2].flatMap(copy => props.items.map((item, i) => ({ item, i, copy }))))
+    const ring = () => count() * 3
+    const wrap = (n, size = count()) => ((n % size) + size) % size
     let width, height, spacing, radius, half, observer, resize
     let position = 0, target = 0, intro = 0, entered, last = 0, frame = 0, visible = false
     let drag, moved = false, snapTimer, wheelOrigin
@@ -38,9 +41,10 @@ const CircularGallery = {
       const scroll = position + 1.6 * (1 - intro) ** 3
       const speed = reduced.matches ? 0 : Math.tanh((position - before) / Math.max(dt, .001) / 3)
       active.value = wrap(Math.round(position))
-      // 仅复用五个按钮，在左右淡出区以外换边，避免重复焦点。
+      activeSlot.value = wrap(Math.round(position) + count(), ring())
+      // 三组卡片围成一圈，只在左右淡出区以外换边。
       for (const [i, el] of Array.from(track.value.children).entries()) {
-        const offset = wrap(i - scroll + count / 2) - count / 2
+        const offset = wrap(i - count() - scroll + ring() / 2, ring()) - ring() / 2
         const x = offset * spacing
         const reach = Math.min(Math.abs(x), half)
         const angle = Math.sign(x) * Math.asin(reach / radius)
@@ -68,7 +72,7 @@ const CircularGallery = {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
       e.preventDefault()
       step(e.key === 'ArrowRight' ? 1 : -1)
-      if (track.value.contains(e.target)) track.value.children[wrap(target)].focus({preventScroll:true})
+      if (track.value.contains(e.target)) track.value.children[wrap(Math.round(target) + count(), ring())].focus({preventScroll:true})
     }
     function wheel(e) {
       if (e.ctrlKey || drag || !spacing) return
@@ -118,7 +122,7 @@ const CircularGallery = {
     }
     function open(e, i) {
       if (e.detail && moved) return
-      go(i + count * Math.round((position - i) / count))
+      go(i + count() * Math.round((position - i) / count()))
       emit('open', props.items[i])
     }
     Vue.onMounted(() => {
@@ -138,6 +142,6 @@ const CircularGallery = {
       clearTimeout(snapTimer)
       cancelAnimationFrame(frame)
     })
-    return { track, active, step, keyMove, start, move, end, wheel, open }
+    return { track, active, activeSlot, slides, step, keyMove, start, move, end, wheel, open }
   }
 }

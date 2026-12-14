@@ -90,11 +90,11 @@ html:has(.project-dialog[open]){overflow:hidden}
 @media(max-width:370px){.bar nav{font-size:12px;gap:2.6vw}.bar .logo{font-size:0;gap:0}.folio-flight{left:calc(50% + 72px)}}
 
 @media(max-width:760px){
-  #app:is([data-section=projects],[data-section=hobbies],[data-section=family]) .theme-picker.is-compact{z-index:6;bottom:calc(24px + env(safe-area-inset-bottom));right:auto;left:14px}
-  #app:is([data-section=projects],[data-section=hobbies],[data-section=family]) .theme-picker.is-compact ~ .dock:before{content:'';position:fixed;z-index:-1;bottom:0;left:0;right:0;height:calc(88px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(16px);border-top:1px solid #fff5;pointer-events:none}
+  #app:is([data-section=contact],[data-section=projects],[data-section=hobbies],[data-section=family]) .theme-picker.is-compact{z-index:6;bottom:calc(24px + env(safe-area-inset-bottom));right:auto;left:14px}
+  #app:is([data-section=contact],[data-section=projects],[data-section=hobbies],[data-section=family]) .theme-picker.is-compact ~ .dock:before{content:'';position:fixed;z-index:-1;bottom:0;left:0;right:0;height:calc(88px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(16px);border-top:1px solid #fff5;pointer-events:none}
   .theme-picker{transition:bottom .45s ease,background-color var(--day-cycle),color var(--day-cycle)}
   .folio-next{scroll-margin-bottom:110px}
   #projects{padding-bottom:calc(138px + env(safe-area-inset-bottom))}
 }
 @media(min-width:761px) and (max-aspect-ratio:1/1){.folio-sky,.folio-sky:before{background-size:cover;background-position:24% center}}
-@media(min-width:981px) and (max-width:1160px){#app:is([data-section=projects],[data-section=hobbies],[data-section=family]) .theme-picker{left:4%}}
+@media(min-width:981px) and (max-width:1160px){#app:is([data-section=contact],[data-section=projects],[data-section=hobbies],[data-section=family]) .theme-picker{left:4%}}

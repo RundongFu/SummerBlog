@@ -319,7 +319,8 @@ setTimeout(() => createApp({
     const homeTitle = document.title
     const familySection = ref(null)
     const profileName = ref(null)
-    const projects = [
+    // 手写的项目在拉取 GitHub 仓库失败时兜底。
+    const { projects, version: projectsVersion } = useGithubProjects('RundongFu', [
       {
         title: '四季海岸', type: '个人主页', tech: 'Vue 3 · Canvas', home: true,
         cover: 'assets/folio-seasons.webp', url: 'https://github.com/RundongFu/SummerBlog',
@@ -336,10 +337,8 @@ setTimeout(() => createApp({
         title: '海岸建站工具', type: '开源工具', tech: 'Codex Skill · Vue 3',
         cover: 'assets/folio-studio.svg', url: 'https://github.com/RundongFu/coastal-portfolio-skill',
         notes: ['我把这座灯塔、四季的海风和跟着音乐发光的夜晚，装进了一个可以带走的网页模板。', '在 Codex 里调用 $coastal-portfolio，就能生成自己的主页。换上你的作品和配色，构建后即可作为静态网站发布。']
-      },
-      { title: '星月夜', cover: 'assets/folio-observatory.webp', preview: true },
-      { title: '春日潮汐', cover: 'assets/folio-tide.webp', preview: true }
-    ]
+      }
+    ])
     const projectDialog = ref(null)
     const selectedProject = ref(null)
     async function showProject(item) {
@@ -365,6 +364,7 @@ setTimeout(() => createApp({
     const projectsSection = ref(null)
     const activeSection = ref('')
     let compactPlayer = false, belowHome = false
+    const showBackTop = ref(false)
     function syncSection() {
       const middle = innerHeight / 2
       const id = familySection.value.getBoundingClientRect().top <= middle ? 'family'
@@ -372,6 +372,7 @@ setTimeout(() => createApp({
         : projectsSection.value.getBoundingClientRect().top <= middle ? 'projects' : ''
       // 手机上离开首页后收起播放器，联系我也算在内；只在进出时切换，手动展开后不会被再次收起。
       const below = !!id || document.getElementById('contact-area').getBoundingClientRect().top <= middle
+      showBackTop.value = below
       if (below !== belowHome || id !== activeSection.value) {
         belowHome = below
         if (below && matchMedia('(max-width: 760px)').matches) {
@@ -587,6 +588,37 @@ setTimeout(() => createApp({
     }
     Vue.watch(suggested, item => { if (following.value) switchSong(item) })
     const playing = ref(false)
+
+    // 分享一首歌：在歌单里挑一首推荐给访客，可直接播放或分享出去。
+    const recommended = playlist.find(item => item.id === 'original')
+    const recommendNote = '首页的星月夜就配着这首歌，听上好多遍也不腻。'
+    const recommendedPlaying = Vue.computed(() => playing.value && song.value.id === recommended.id)
+    const shareStatus = ref('')
+    let shareTimer
+    function playRecommended() {
+      if (recommendedPlaying.value) return toggle()
+      following.value = false
+      switchSong(recommended, true)
+    }
+    async function shareRecommended() {
+      clearTimeout(shareTimer)
+      const url = location.origin + location.pathname
+      const text = '夏陌推荐了一首歌：《' + recommended.name + '》— ' + recommended.artist + '。来大连的海边听听：'
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: '夏陌推荐的一首歌', text, url })
+          return
+        }
+        await navigator.clipboard.writeText(text + url)
+        shareStatus.value = '已复制，可以粘贴给朋友'
+      } catch (error) {
+        if (error.name === 'AbortError') return
+        shareStatus.value = '复制失败，请手动复制网址'
+      }
+      shareTimer = setTimeout(() => { shareStatus.value = '' }, 2500)
+    }
+    onBeforeUnmount(() => clearTimeout(shareTimer))
+    const postcard = usePostcard(weather, night)
     const { scene, halo, bars, reactiveArt, connect } = useRhythm(audio, playing, playerOpen, night, song)
     // 灯光与场景使用同一帧开始的动画。天气变化以解码完成为准，昼夜以实际亮度模式为准。
     const beam = ref(false)
@@ -698,6 +730,6 @@ setTimeout(() => createApp({
       return minutes + ':' + remainder
     }
 
-    return { shore, hobbies, hobby, hobbyIndex, hobbiesSection, activeSection, projects, projectsSection, projectDialog, selectedProject, showProject, beam, starry, preview, weather, weatherBox, signatureKey, profileName, uptime, familySection, copyStatus, copyQQ, revealName, hideName, cardTilt, resetCard, modes, mode, night, choose, scene, halo, bars, reactiveArt, jump, aboutOpen, aboutPanel, contacts, playerOpen, playerTrigger, playerClose, openPlayer, closePlayer, dock, listTrigger, hideList, listOpen, playlist, song, selectSong, following, followWeather, volume, muted, setVolume, toggleMuted, audio, playing, duration, position, musicMessage, sync, onPlay, toggle, seek, formatTime }
+    return { recommended, recommendNote, recommendedPlaying, playRecommended, shareRecommended, shareStatus, postcard, showBackTop, shore, hobbies, hobby, hobbyIndex, hobbiesSection, activeSection, projects, projectsVersion, projectsSection, projectDialog, selectedProject, showProject, beam, starry, preview, weather, weatherBox, signatureKey, profileName, uptime, familySection, copyStatus, copyQQ, revealName, hideName, cardTilt, resetCard, modes, mode, night, choose, scene, halo, bars, reactiveArt, jump, aboutOpen, aboutPanel, contacts, playerOpen, playerTrigger, playerClose, openPlayer, closePlayer, dock, listTrigger, hideList, listOpen, playlist, song, selectSong, following, followWeather, volume, muted, setVolume, toggleMuted, audio, playing, duration, position, musicMessage, sync, onPlay, toggle, seek, formatTime }
   },
 }).mount('#mount'))

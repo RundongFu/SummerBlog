@@ -1,0 +1,57 @@
+/* 联系我下方的互动卡片、明信片弹窗与返回页首按钮。 */
+.visitor-corner{display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(16px,2.4vw,28px);margin-top:clamp(26px,4vh,40px)}
+.visitor-card{position:relative;display:flex;gap:18px;align-items:center;padding:20px 22px;border-radius:22px;background:color-mix(in srgb,var(--paper) 72%,#cfe9f2);border:1px solid #9cc3cf66;box-shadow:0 10px 30px #0d3c5014;transition:background-color var(--day-cycle),border-color var(--day-cycle)}
+.night .visitor-card{background:#13294a;border-color:#b4deff30;box-shadow:0 10px 30px #00081a40}
+.visitor-card h3{margin:0;font-size:19px;letter-spacing:.04em;line-height:1.4}
+.visitor-card h3 small{display:block;font-size:12px;font-weight:600;letter-spacing:.2em;opacity:.7}
+.visitor-card p{margin:6px 0 0;font-size:14px;line-height:1.75;color:#4e7186}
+.night .visitor-card p{color:#c8d9ec}
+.visitor-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-top:14px}
+.visitor-card .listen{margin:0;font-size:14px;letter-spacing:.06em;padding:9px 18px;gap:8px}
+.visitor-card .listen svg{width:16px;height:16px}
+.visitor-ghost{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:8px 4px}
+.visitor-ghost:hover{text-decoration:underline}
+.visitor-ghost svg{width:16px;height:16px}
+.visitor-actions small{font-size:12px;opacity:.8}
+/* 唱片封面随播放旋转，与播放器保持一致。 */
+.song-cover{flex:none;width:92px;height:92px;border-radius:50%;background:#14294a center/cover;box-shadow:0 6px 18px #0b36592e,inset 0 0 0 6px #ffffff2e;position:relative}
+.song-cover:after{content:'';position:absolute;inset:40%;border-radius:50%;background:var(--paper);box-shadow:0 0 0 3px #0003}
+.song-cover.spinning{animation:spin 9s linear infinite}
+.postcard-entry{overflow:hidden}
+.postcard-entry > svg{flex:none;width:76px;height:76px;stroke-width:1.4;color:var(--blue);transform:rotate(-6deg)}
+@media(max-width:760px){
+  .visitor-corner{grid-template-columns:1fr}
+  .visitor-card{padding:16px;gap:14px}
+  .song-cover{width:72px;height:72px}
+  .postcard-entry > svg{width:56px;height:56px}
+}
+
+.postcard-dialog{width:min(94vw,860px);max-height:92svh;padding:clamp(18px,3vw,30px);border:1px solid #ffffff70;border-radius:24px;background:var(--paper);color:var(--ink);box-shadow:0 26px 100px #00183163;overflow:auto;overscroll-behavior:contain}
+.postcard-dialog::backdrop{background:#06264385;backdrop-filter:blur(9px)}
+html:has(.postcard-dialog[open]){overflow:hidden}
+.postcard-dialog h3{margin:0 44px 4px 0;font-size:22px;letter-spacing:.06em}
+.postcard-dialog > form > p{margin:0 0 16px;font-size:14px;color:#4e7186}
+.night .postcard-dialog > form > p{color:#c8d9ec}
+.postcard-dialog .folio-close{position:absolute;right:14px;top:14px;background:#fffcf3;color:#12395b;border-radius:50%;padding:9px}
+.postcard-dialog .folio-close svg{width:18px;height:18px}
+.postcard-name{display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px;margin-bottom:16px}
+.postcard-name input{flex:1;min-width:0;max-width:320px;font:inherit;font-weight:500;color:inherit;background:transparent;border:1px solid #9cc3cf;border-radius:12px;padding:9px 14px}
+.postcard-name input::placeholder{color:#7f99a8}
+.postcard-dialog canvas{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 12px 34px #0b365929}
+.postcard-dialog .visitor-actions{margin-top:16px}
+@media(prefers-reduced-motion:no-preference){
+  .postcard-dialog,.postcard-dialog::backdrop{transition:opacity .32s,translate .4s,display .4s allow-discrete,overlay .4s allow-discrete;opacity:0}
+  .postcard-dialog{translate:0 18px}
+  .postcard-dialog[open],.postcard-dialog[open]::backdrop{opacity:1;translate:0 0}
+  @starting-style{.postcard-dialog[open],.postcard-dialog[open]::backdrop{opacity:0}.postcard-dialog[open]{translate:0 18px}}
+}
+
+/* 返回页首：离开首页后出现在底部中间，避开左右两侧的昼夜切换与播放器。 */
+.back-top{position:fixed;z-index:4;left:50%;bottom:max(36px,env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:30px;font-size:13px;font-weight:600;background:#fffef4ec;color:#153c59;border:1px solid #ffffff69;box-shadow:0 3px 19px #102f4528;backdrop-filter:blur(16px);translate:-50% 0}
+.back-top svg{width:15px;height:15px;transform:rotate(180deg)}
+.night .back-top{background:var(--glass);border-color:#a7d7ff45;color:#eefaff}
+.back-top-enter-active,.back-top-leave-active{transition:opacity .3s,translate .4s cubic-bezier(.2,.82,.23,1)}
+.back-top-enter-from,.back-top-leave-to{opacity:0;translate:-50% 14px}
+@media(min-width:761px) and (max-width:980px){.back-top{left:auto;right:clamp(16px,3vw,48px);bottom:150px;translate:none}.back-top-enter-from,.back-top-leave-to{translate:0 14px}}
+@media(max-width:760px){.back-top{bottom:calc(30px + env(safe-area-inset-bottom));z-index:6;padding:8px 13px}}
+@media(max-width:760px){.back-top{padding:10px}.back-top span{display:none}}
