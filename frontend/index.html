@@ -115,11 +115,12 @@
     <div ref="track" class="gallery-track" @pointerdown="start" @pointermove="move" @pointerup="end"
          @pointercancel="end" @lostpointercapture="end" @wheel="wheel" @dragstart.prevent>
       <button v-for="({item, i, copy}, slot) in slides" :key="copy + item.title" type="button" class="gallery-card"
-              :tabindex="slot === activeSlot ? 0 : -1" :aria-hidden="copy !== 1 && slot !== activeSlot" :aria-label="(item.preview ? '预览图片：' : '查看项目：') + item.title"
+              :tabindex="slot === activeSlot ? 0 : -1" :aria-hidden="copy !== 1 && slot !== activeSlot" :aria-label="(item.preview ? '预览图片：' : '查看项目：') + item.title + (item.home ? '（本站）' : '')"
               aria-haspopup="dialog" @click="open($event, i)">
         <span class="gallery-print">
           <img loading="lazy" fetchpriority="low" :src="item.cover" draggable="false" alt="">
           <span v-if="item.preview" class="gallery-soon">敬请期待</span>
+          <span v-else-if="item.home" class="gallery-soon">本站</span>
         </span>
         <span class="gallery-title">{{item.title}}</span>
       </button>

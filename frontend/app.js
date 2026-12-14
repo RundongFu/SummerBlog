@@ -293,8 +293,11 @@ setTimeout(() => createApp({
     const preview = Vue.computed(() => weather.selection === 'starry')
     const night = Vue.computed(() => preview.value || timeNight.value)
     const starry = Vue.toRef(weather, 'starry')
+    // 选歌前的昼夜设置，重新跟随天气时恢复；手动切换昼夜后以手动为准。
+    let modeBeforeSong
     function choose(id) {
       if (preview.value) weather.selection = 'auto'
+      modeBeforeSong = undefined
       setMode(id)
     }
     const aboutOpen = ref(location.hash === '#profile')
@@ -322,7 +325,7 @@ setTimeout(() => createApp({
     // 手写的项目在拉取 GitHub 仓库失败时兜底。
     const { projects, version: projectsVersion } = useGithubProjects('RundongFu', [
       {
-        title: '四季海岸', type: '个人主页', tech: 'Vue 3 · Canvas', home: true,
+        title: '四季海岸', type: '本站 · 个人主页', tech: 'Vue 3 · Canvas', home: true,
         cover: 'assets/folio-seasons.webp', url: 'https://github.com/RundongFu/SummerBlog',
         intro: '把大连的天气、海边的四季和一首歌，画进我的主页。',
         notes: ['我想让每次来访的人，都能看到一片稍有不同的海。这里的天空跟随大连的天气，入夜后，海边的萤火会随音乐忽明忽暗。', '在首页点开天气，选中「星月夜」，就能看见旋涡一笔一笔铺满夜空。']
@@ -464,11 +467,11 @@ setTimeout(() => createApp({
     ].filter(item => item.value)
 
     const playlist = [
-      { id:'night', name:'夜、萤火虫和你', artist:'AniFace', mood:'雨夜', cover:'night-rain' },
-      { id:'spring', name:'归春颂', artist:'路明熹', mood:'春日', cover:'spring' },
-      { id:'summer', name:'你我共振过的夏天', artist:'鹭起Herons', mood:'盛夏', cover:'summer' },
-      { id:'wind', name:'春的自由诗', artist:'鹭起Herons', mood:'风起', cover:'autumn' },
-      { id:'original', name:'尘埃与流萤', artist:'依旧在雨中等你、鹤见江野', mood:'星月夜', cover:'night-summer', src:'assets/background-music.mp3' }
+      { id:'night', name:'夜、萤火虫和你', artist:'AniFace', mood:'雨夜', cover:'night-rain', scene:'rain', time:'night' },
+      { id:'spring', name:'归春颂', artist:'路明熹', mood:'春日', cover:'spring', scene:'spring', time:'day' },
+      { id:'summer', name:'你我共振过的夏天', artist:'鹭起Herons', mood:'盛夏', cover:'summer', scene:'summer', time:'day' },
+      { id:'wind', name:'春的自由诗', artist:'鹭起Herons', mood:'风起', cover:'autumn', scene:'autumn', time:'day' },
+      { id:'original', name:'尘埃与流萤', artist:'依旧在雨中等你、鹤见江野', mood:'星月夜', cover:'night-summer', scene:'starry', src:'assets/background-music.mp3' }
     ].map(item => ({ ...item, src: item.src || 'assets/music/' + item.id + '.mp3' }))
     const suggested = Vue.computed(() => {
       const effect = weather.current.effect
@@ -577,14 +580,26 @@ setTimeout(() => createApp({
       if (wasPlaying && !el.muted && volume.value && !document.hidden) fade(0, 470, load)
       else load()
     }
+    // 手动选歌时，海岸换成这首歌对应的季节天气与昼夜；只影响本次浏览，不改写保存的昼夜设置。
+    function matchScene(item) {
+      modeBeforeSong ??= mode.value
+      if (item.time) mode.value = item.time
+      weather.selection = item.scene
+    }
     function selectSong(item) {
       following.value = false
+      matchScene(item)
       switchSong(item, true)
       hideList()
     }
     function followWeather() {
       following.value = !following.value
-      if (following.value) switchSong(suggested.value)
+      if (!following.value) return
+      // 重新跟随时回到实时天气和原来的昼夜设置。
+      if (modeBeforeSong) mode.value = modeBeforeSong
+      modeBeforeSong = undefined
+      weather.selection = 'auto'
+      switchSong(suggested.value)
     }
     Vue.watch(suggested, item => { if (following.value) switchSong(item) })
     const playing = ref(false)
@@ -598,6 +613,7 @@ setTimeout(() => createApp({
     function playRecommended() {
       if (recommendedPlaying.value) return toggle()
       following.value = false
+      matchScene(recommended)
       switchSong(recommended, true)
     }
     async function shareRecommended() {
