@@ -5,6 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="我是夏陌，一名金融工程专业的学生。来海边坐一会儿，听听《夜、萤火虫和你》，再带走一张大连海边的明信片。">
   <meta name="theme-color" content="#091634">
+  <link rel="canonical" href="https://summer.slatt.cn/">
+  <!-- 分享卡片：QQ 读取 itemprop，其余平台读取 Open Graph 与 Twitter 标签；图片须写完整网址。 -->
+  <meta itemprop="name" content="夏陌 · 个人主页">
+  <meta itemprop="description" content="我是夏陌，一名金融工程专业的学生。来海边坐一会儿，听听《夜、萤火虫和你》，再带走一张大连海边的明信片。">
+  <meta itemprop="image" content="https://summer.slatt.cn/assets/share-square.jpg">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="夏陌 · 个人主页">
+  <meta property="og:title" content="夏陌 · 个人主页">
+  <meta property="og:description" content="我是夏陌，一名金融工程专业的学生。来海边坐一会儿，听听《夜、萤火虫和你》，再带走一张大连海边的明信片。">
+  <meta property="og:url" content="https://summer.slatt.cn/">
+  <meta property="og:image" content="https://summer.slatt.cn/assets/share-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="大连海边，花田与红白灯塔">
+  <meta name="twitter:card" content="summary_large_image">
   <title>夏陌 · 个人主页</title>
   <link rel="preload" as="image" href="assets/preview/tall.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
   <link rel="preload" as="image" href="assets/preview/wide.webp" media="not all and (max-aspect-ratio: 1/1)" fetchpriority="high">
@@ -436,9 +452,12 @@
       <h3 id="postcard-title">制作一张明信片</h3>
       <p>背景是你此刻看到的海岸，图片只在你的浏览器里生成，不会上传。</p>
       <label class="postcard-name">你的昵称<input v-model="postcard.name" @input="postcard.redraw()" maxlength="16" autocomplete="nickname" placeholder="远方的朋友"></label>
-      <canvas :ref="el => postcard.canvas = el" :width="postcard.width" :height="postcard.height" role="img" :aria-label="'明信片预览：致'+(postcard.name.trim()||'远方的朋友')"></canvas>
+      <canvas :ref="el => postcard.canvas = el" :width="postcard.width" :height="postcard.height" hidden></canvas>
+      <!-- 预览用图片而非画布：微信等只对图片提供长按保存。 -->
+      <div class="postcard-frame"><img v-if="postcard.preview" :src="postcard.preview" :width="postcard.width" :height="postcard.height" :alt="'明信片：致'+(postcard.name.trim()||'远方的朋友')"></div>
       <div class="visitor-actions">
-        <button type="submit" class="listen" :disabled="postcard.busy">保存明信片</button>
+        <button v-if="!postcard.inApp" type="submit" class="listen" :disabled="postcard.busy">保存明信片</button>
+        <small class="postcard-tip" :class="{'in-app':postcard.inApp}">{{postcard.inApp ? '长按图片即可保存或发送给朋友' : '也可以长按图片保存到相册'}}</small>
         <small role="status">{{postcard.status}}</small>
       </div>
     </form>

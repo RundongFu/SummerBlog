@@ -2,7 +2,9 @@
 function usePostcard(weather, night) {
   const { ref, nextTick, onBeforeUnmount } = Vue
   const W = 1200, H = 800, PAD = 30
-  const dialog = ref(null), canvas = ref(null)
+  const dialog = ref(null), canvas = ref(null), preview = ref('')
+  // 微信、QQ 等应用内浏览器会拦截下载，只能长按图片保存。
+  const inApp = /MicroMessenger|\sQQ\/|Weibo|DingTalk|AlipayClient|aweme|xhsdiscover|baiduboxapp/i.test(navigator.userAgent)
   const name = ref(''), status = ref(''), busy = ref(false)
   const kai = "'STKaiti',KaiTi,'Kaiti SC',serif"
   const images = new Map()
@@ -114,6 +116,8 @@ function usePostcard(weather, night) {
       ctx.bezierCurveTo(sx + 70, sy + 82 + i * 13, sx + 90, sy + 102 + i * 13, sx + 130, sy + 92 + i * 13); ctx.stroke()
     }
     ctx.restore()
+    // 长按保存的是这张预览图；base64 过大时微信可能保存失败，所以用 JPEG 控制体积。
+    preview.value = el.toDataURL('image/jpeg', .82)
     status.value = ''
   }
 
@@ -129,6 +133,7 @@ function usePostcard(weather, night) {
   }
   function close() { dialog.value?.close() }
   async function save() {
+    if (inApp) return draw()
     if (busy.value) return
     busy.value = true
     await draw()
@@ -147,5 +152,5 @@ function usePostcard(weather, night) {
     }, 'image/png')
   }
   onBeforeUnmount(() => clearTimeout(timer))
-  return Vue.reactive({ dialog, canvas, name, status, busy, open, close, redraw, save, width: W, height: H })
+  return Vue.reactive({ dialog, canvas, preview, inApp, name, status, busy, open, close, redraw, save, width: W, height: H })
 }
