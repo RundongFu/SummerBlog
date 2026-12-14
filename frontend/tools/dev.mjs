@@ -4,7 +4,7 @@ import {stat,readFile} from 'node:fs/promises'
 import {extname} from 'node:path'
 
 const root=new URL('../',import.meta.url)
-const types={'.css':'text/css','.js':'text/javascript','.jpg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.txt':'text/plain'}
+const types={'.css':'text/css','.js':'text/javascript','.jpg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.txt':'text/plain','.svg':'image/svg+xml','.png':'image/png'}
 const clients=new Set()
 const reload='<script>new EventSource("/__reload").onmessage=()=>location.reload()</script>'
 let timer
@@ -29,7 +29,7 @@ const server=createServer(async(req,res)=>{
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html.replace('</body>',reload+'</body>'));return
     }
     const type=types[extname(path)]
-    if(!type||!/^\/(app\.js|style\.css|assets\/[\w.-]+)$/.test(path))return res.writeHead(404).end()
+    if(!type||!/^\/(app\.js|style\.css|assets\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*)$/.test(path))return res.writeHead(404).end()
     const file=new URL(path.slice(1),root),{size}=await stat(file)
     const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'')
     const start=range?Number(range[1]):0,end=range?.[2]?Math.min(size-1,Number(range[2])):size-1

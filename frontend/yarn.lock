@@ -5,8 +5,8 @@ __metadata:
   version: 10
   cacheKey: 10c0
 
-"frinted@workspace:.":
+"frontend@workspace:.":
   version: 0.0.0-use.local
-  resolution: "frinted@workspace:."
+  resolution: "frontend@workspace:."
   languageName: unknown
   linkType: soft
