@@ -78,18 +78,21 @@
   <button type="button">跳过开场 <span aria-hidden="true">↗</span></button>
 </section>
 <script src="assets/arrival.js"></script>
-  <link rel="stylesheet" media="print" onload="this.media='all'" href="style.css">
-  <link rel="stylesheet" media="print" onload="this.media='all'" href="assets/projects.css">
-  <link rel="stylesheet" media="print" onload="this.media='all'" href="assets/hobbies.css">
-  <script defer src="assets/vue.global.prod.js"></script>
-  <script defer src="assets/profile-bay.js"></script>
-  <script defer src="assets/rhythm.js"></script>
-  <script defer src="assets/rain-sound.js"></script>
-  <script defer src="assets/weather.js"></script>
-  <script defer src="assets/starry.js"></script>
-  <script defer src="assets/circular-gallery.js"></script>
-  <script defer src="assets/shore-life.js"></script>
-  <script defer src="app.js"></script>
+<!-- 解析时就开始下载的样式和脚本会推迟开场首帧，由 arrival.js 在开场画出后按顺序加载。 -->
+<template id="site-assets">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="assets/projects.css">
+  <link rel="stylesheet" href="assets/hobbies.css">
+  <script src="assets/vue.global.prod.js"></script>
+  <script src="assets/profile-bay.js"></script>
+  <script src="assets/rhythm.js"></script>
+  <script src="assets/rain-sound.js"></script>
+  <script src="assets/weather.js"></script>
+  <script src="assets/starry.js"></script>
+  <script src="assets/circular-gallery.js"></script>
+  <script src="assets/shore-life.js"></script>
+  <script src="app.js"></script>
+</template>
 
 <template id="ink-heading">
   <span v-if="letters.length" ref="element" class="ink-heading">

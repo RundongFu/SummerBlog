@@ -77,9 +77,6 @@
   }
   // 超时只显示重试，不中断还在下载的主页。
   limit = setTimeout(() => retry('连接较慢，仍在加载主页…'), 18000)
-  window.addEventListener('error', e => {
-    if (e.target?.matches?.('script[defer],link[rel=stylesheet]')) retry('主页加载失败，请重试')
-  }, { ...options, capture: true })
   for (const img of cover.querySelectorAll('img')) {
     const layer = img.closest('.arrival-figure') || img
     const hide = () => { layer.style.visibility = 'hidden' }
@@ -144,14 +141,27 @@
     }
     detail.src = portrait ? 'assets/dawn-tall.webp' : 'assets/dawn-wide.webp'
   }
-  document.addEventListener('DOMContentLoaded', async () => {
+  // 开场画出第一帧后再请求主页样式和脚本；脚本保持书写顺序执行。
+  function loadSite() {
+    const assets = document.querySelector('#site-assets')?.content
+    if (!assets) return Promise.reject()
+    return Promise.all([...assets.children].map(tag => new Promise((resolve, reject) => {
+      const style = tag.tagName === 'LINK'
+      const el = document.createElement(style ? 'link' : 'script')
+      if (style) { el.rel = 'stylesheet'; el.href = tag.getAttribute('href') }
+      else { el.src = tag.getAttribute('src'); el.async = false }
+      el.onload = resolve
+      el.onerror = reject
+      ;(style ? document.head : document.body).append(el)
+    })))
+  }
+  // 首帧画完之前插入的资源仍会推迟首帧，所以等下一轮任务再加载；后台标签页不触发动画帧，直接加载。
+  const afterPaint = run => document.hidden ? run() : requestAnimationFrame(() => setTimeout(run))
+  document.addEventListener('DOMContentLoaded', () => afterPaint(async () => {
+    try { await loadSite() } catch { return retry('主页加载失败，请重试') }
     mount = document.querySelector('#mount')
     const stage = mount?.querySelector('#home .opening-stage')
     if (!stage || mount.hasAttribute('v-cloak')) return retry('主页加载失败，请重试')
-    const links = [...document.querySelectorAll('link[rel=stylesheet]')]
-    await Promise.all(links.map(link => link.media === 'print' ? new Promise(resolve => {
-      link.addEventListener('load', resolve, {once:true})
-    }) : null))
     const bg = stage.querySelector(mount.querySelector('#app.night') ? '.night-art img' : 'picture img')
     await Promise.race([Promise.all([previews,decoded(bg)]),new Promise(resolve => setTimeout(resolve,1800))])
     upgradeOpening()
@@ -163,7 +173,7 @@
       status.textContent = ''
       if (skip || reduced) finish()
     })
-  }, { once:true })
+  }), { once:true })
   function tick(now) {
     if (done) return
     if (now-lastFrame < (lite ? 40 : 16)) { frame=requestAnimationFrame(tick); return }
