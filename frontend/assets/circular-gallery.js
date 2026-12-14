@@ -78,9 +78,8 @@ const CircularGallery = {
       if (e.ctrlKey || drag || !spacing) return
       const horizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY)
       const delta = horizontal ? e.deltaX : e.deltaY
-      // 普通纵向滚轮只在卡片主体可见时接管，页面上下滚动可从图外继续。
-      const rect = track.value.getBoundingClientRect()
-      if (!delta || (!horizontal && !e.shiftKey && (rect.top < -height * .15 || rect.bottom > innerHeight + height * .2 || !e.target.closest('button')))) return
+      // 纵向滚轮留给整页翻页，横向滚动或按住 Shift 滚轮才转动画廊。
+      if (!delta || (!horizontal && !e.shiftKey)) return
       e.preventDefault()
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? spacing : 1
       wheelOrigin ??= Math.round(target)

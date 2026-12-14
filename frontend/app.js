@@ -403,6 +403,7 @@ setTimeout(() => createApp({
     }
     const homeEvents = new AbortController()
     // 首页顶部往下滑先展开关于我，再往下才滚到联系我；在关于我顶部往上滑回到首页。
+    // 鼠标滚轮整屏翻页：禁止原生连续滚动，每次滚轮用 easeInOutSine 缓动滚到相邻区块。
     function flipAbout() {
       const on = homeEvents.signal
       let lockUntil = 0, touchY = null
@@ -418,19 +419,66 @@ setTimeout(() => createApp({
         jump(down ? 'profile' : 'home')
         return true
       }
+      const pages = ['home', 'contact-area', 'projects', 'hobbies', 'family'].map(id => document.getElementById(id))
+      const PAGE_TIME = 800
+      let glideFrame = 0
+      // 停靠位置：各区块顶部；超过一屏的区块再按屏往下，最后让底部贴齐屏幕；页尾滚到底即可。
+      function stops() {
+        const vh = innerHeight, max = document.documentElement.scrollHeight - vh, list = [max]
+        for (const page of pages) {
+          const top = page.getBoundingClientRect().top + scrollY, end = top + page.offsetHeight - vh
+          list.push(top)
+          if (end - top > 24) {
+            for (let y = top + vh; y < end; y += vh) list.push(y)
+            list.push(end)
+          }
+        }
+        return list.map(y => Math.round(Math.min(Math.max(y, 0), max))).sort((a, b) => a - b)
+      }
+      // 指针下的元素自己还能朝这个方向滚动时（关于我、歌单等），交给它滚。
+      function scrollsInside(target, down) {
+        for (let el = target instanceof Element ? target : null; el && el !== document.body; el = el.parentElement) {
+          if (!/auto|scroll/.test(getComputedStyle(el).overflowY) || el.scrollHeight <= el.clientHeight) continue
+          if (down ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true
+        }
+        return false
+      }
+      const easeInOutSine = t => -(Math.cos(Math.PI * t) - 1) / 2
+      function turnPage(down, target) {
+        if (document.getElementById('arrival') || document.querySelector('dialog[open]') || scrollsInside(target, down)) return false
+        const from = scrollY, list = stops()
+        const to = down ? list.find(y => y > from + 2) : list.filter(y => y < from - 2).pop()
+        if (to === undefined) return false
+        cancelAnimationFrame(glideFrame)
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) scrollTo({ top:to, behavior:'instant' })
+        else {
+          const start = performance.now()
+          const frame = now => {
+            const t = Math.min(1, (now - start) / PAGE_TIME)
+            scrollTo({ top:from + (to - from) * easeInOutSine(t), behavior:'instant' })
+            if (t < 1) glideFrame = requestAnimationFrame(frame)
+          }
+          glideFrame = requestAnimationFrame(frame)
+        }
+        return true
+      }
+      const vertical = event => !event.ctrlKey && Math.abs(event.deltaY) >= Math.abs(event.deltaX)
+      // 一次滚轮只翻一页：切换期间及随后的触控板惯性滚动，在捕获阶段就吞掉，画廊也收不到。
       window.addEventListener('wheel', event => {
-        if (event.ctrlKey || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return
         const now = performance.now()
-        // 切换后吞掉触控板的惯性滚动，避免一口气冲过关于我。
-        if (now < lockUntil) {
-          event.preventDefault()
-          lockUntil = Math.max(lockUntil, now + 180)
-          return
-        }
-        if (event.deltaY && flip(event.deltaY > 0, event.target)) {
-          event.preventDefault()
-          lockUntil = now + 700
-        }
+        if (now >= lockUntil || !vertical(event)) return
+        event.preventDefault()
+        event.stopPropagation()
+        lockUntil = Math.max(lockUntil, now + 180)
+      }, { passive:false, capture:true, signal:on })
+      window.addEventListener('wheel', event => {
+        // 已被其他组件拦截的滚轮（如画廊的 Shift+滚轮）不再翻页。
+        if (!vertical(event) || event.defaultPrevented || !event.deltaY) return
+        const now = performance.now(), down = event.deltaY > 0
+        if (flip(down, event.target)) lockUntil = now + 700
+        else if (turnPage(down, event.target)) lockUntil = now + PAGE_TIME + 150
+        else return
+        event.preventDefault()
       }, { passive:false, signal:on })
       window.addEventListener('touchstart', event => { touchY = event.touches.length === 1 ? event.touches[0].clientY : null }, { passive:true, signal:on })
       window.addEventListener('touchmove', event => {
@@ -460,7 +508,7 @@ setTimeout(() => createApp({
       const escapeAbout = event => { if (event.key === 'Escape' && aboutOpen.value && document.querySelector('#home').getBoundingClientRect().bottom > 0) jump('home') }
       window.addEventListener('keydown', escapeAbout, {signal: homeEvents.signal})
       if (['family', 'hobbies', 'projects', 'contact'].includes(id)) {
-        document.getElementById(id).scrollIntoView({ behavior:'instant' })
+        document.getElementById(id === 'contact' ? 'contact-area' : id).scrollIntoView({ behavior:'instant' })
       }
       const backdrops = document.querySelectorAll('.folio-sky,.hobby-horizon')
       // 开场期间不请求下方栏目的大背景，把带宽留给首页画面。
@@ -720,7 +768,9 @@ setTimeout(() => createApp({
       }
       const target = document.getElementById(homeTab ? 'home' : id)
       const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches
-      target.scrollIntoView({behavior:smooth ? 'smooth' : 'instant', block:id === 'contact' ? 'center' : 'start'})
+      // 联系我占满一屏，和滚轮翻页一样对齐整个区块。
+      const page = id === 'contact' ? document.getElementById('contact-area') : target
+      page.scrollIntoView({behavior:smooth ? 'smooth' : 'instant', block:'start'})
       if (!homeTab) target.focus({preventScroll:true})
       if (!['family', 'hobbies', 'projects'].includes(id)) history.replaceState(null,'','#'+id)
       // 平滑滚动途经下方栏目时，地址会被逐段改写；停稳后恢复为联系我。
