@@ -39,8 +39,8 @@ function usePostcard(weather, night) {
     const id = ++drawId
     const el = canvas.value
     if (!el) return
-    let bg, cat
-    try { [bg, cat] = await Promise.all([background(), load('assets/preview/cat.webp').catch(() => null)]) }
+    let bg, cat, qr
+    try { [bg, cat, qr] = await Promise.all([background(), load('assets/preview/cat.webp').catch(() => null), load('assets/site-qr.png').catch(() => null)]) }
     catch { status.value = '背景图加载失败，请稍后再试'; return }
     if (id !== drawId) return
     const ctx = el.getContext('2d')
@@ -69,16 +69,34 @@ function usePostcard(weather, night) {
     const who = name.value.trim() || '远方的朋友'
     fit(ctx, '致 ' + who + '：', 68, iw - 380, kai)
     ctx.fillText('致 ' + who + '：', PAD + 46, PAD + 150)
-    fit(ctx, weather.caption, 40, iw - 120, kai)
+    // 右下角留给二维码，天气文案不越过它。
+    fit(ctx, weather.caption, 40, iw - 300, kai)
     ctx.fillText(weather.caption, PAD + 46, H - PAD - 150)
     const d = weather.data
     ctx.font = '500 22px "Microsoft YaHei","PingFang SC",sans-serif'
     ctx.fillText(today() + ' · 大连' + (d ? ' · ' + d.text + ' ' + d.temp + '°C' : ''), PAD + 48, H - PAD - 92)
+    // 本站二维码：每个模块 4 像素，关闭平滑保持边缘锐利，方便扫码。
+    const qs = 132, qx = W - PAD - 30 - qs, qy = H - PAD - 30 - qs - 26
     ctx.font = '44px ' + kai
     ctx.textAlign = 'right'
-    ctx.fillText('—— 夏陌', W - PAD - 52, H - PAD - 50)
+    ctx.fillText('—— 夏陌', qr ? qx - 28 : W - PAD - 52, H - PAD - 50)
     ctx.textAlign = 'left'
     ctx.shadowColor = 'transparent'
+    if (qr) {
+      ctx.save()
+      ctx.shadowColor = '#04122a55'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3
+      ctx.fillStyle = '#fffdf4'
+      ctx.beginPath(); ctx.roundRect(qx, qy, qs, qs + 26, 10); ctx.fill()
+      ctx.restore()
+      ctx.imageSmoothingEnabled = false
+      ctx.drawImage(qr, qx, qy, qs, qs)
+      ctx.imageSmoothingEnabled = true
+      ctx.fillStyle = '#103d60'
+      ctx.font = '600 13px "Microsoft YaHei","PingFang SC",sans-serif'
+      ctx.textAlign = 'center'
+      ctx.fillText('扫码来看海', qx + qs / 2, qy + qs + 15)
+      ctx.textAlign = 'left'
+    }
 
     // 右上角的邮票与邮戳。
     const sx = W - PAD - 190, sy = PAD + 34, s = 132, sh2 = s * 1.2

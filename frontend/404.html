@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#091634">
+  <title>页面走丢了 · 夏陌</title>
+  <!-- 托管平台会在任意不存在的路径返回本页，资源一律使用根路径。 -->
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <script>
+    // 与主页一致：优先使用访客选过的昼夜模式，否则按北京时间，18 点到次日 6 点为夜晚。
+    {
+      let mode
+      try { mode = localStorage.getItem('xiamo-theme') } catch { /* 隐私模式下按时间判断 */ }
+      const hour = new Date(Date.now() + 8 * 3600000).getUTCHours()
+      if (mode === 'night' || (mode !== 'day' && (hour < 6 || hour >= 18))) document.documentElement.classList.add('night')
+    }
+  </script>
+  <style>
+    :root{--ink:#103d60;--soft:#4e7186;--code:#2a6fa6;--sky:linear-gradient(#fffdf4,#e5f7ff 36%,#caf0ff 66%,#fff4d7);--sea:linear-gradient(#8bd5e8,#51bdd6 40%,#3896b5);--sand:#f1dfbb;color-scheme:light;font:16px/1.75 'Microsoft YaHei','PingFang SC',sans-serif;color:var(--ink);background:#caf0ff}
+    .night{--ink:#f3f6ff;--soft:#c8d9ec;--code:#ffe599;--sky:linear-gradient(#0b1430,#112544 40%,#143451 70%,#28587a);--sea:linear-gradient(#285b7e,#103b58 40%,#09243b);--sand:#1b2f48;color-scheme:dark;background:#112544}
+    body{margin:0;min-height:100vh;min-height:100svh;display:flex}
+    .scene{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--sky)}
+    .orb{position:absolute;right:13%;top:11%;width:clamp(52px,8vw,82px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fffbe2,#ffd877);box-shadow:0 0 70px 22px #ffe8a455}
+    .night .orb{background:radial-gradient(circle at 38% 36%,#fffef4,#e6dfbd);box-shadow:0 0 60px 14px #fff4cc2e}
+    .night .scene:before{content:'';position:absolute;inset:0 0 45%;background:radial-gradient(1.6px 1.6px at 8% 22%,#fff,transparent),radial-gradient(1.2px 1.2px at 19% 9%,#fff,transparent),radial-gradient(1.4px 1.4px at 31% 30%,#fff,transparent),radial-gradient(1px 1px at 44% 14%,#fff,transparent),radial-gradient(1.6px 1.6px at 57% 26%,#fff,transparent),radial-gradient(1.2px 1.2px at 66% 7%,#fff,transparent),radial-gradient(1.3px 1.3px at 76% 38%,#fff,transparent),radial-gradient(1px 1px at 92% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 96% 12%,#fff,transparent),radial-gradient(1.1px 1.1px at 4% 46%,#fff,transparent)}
+    .sea{position:absolute;inset:auto 0 0;height:40%;background:var(--sea);box-shadow:0 -1px 0 #ffffff8c}
+    .sea:before,.sea:after{content:'';position:absolute;left:0;right:0;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='20'%3E%3Cpath d='M0 10q20-7 40 0t40 0 40 0 40 0' fill='none' stroke='white' stroke-opacity='.5' stroke-width='1.6'/%3E%3C/svg%3E") 0 0/160px 20px repeat-x}
+    .sea:before{top:14%}
+    .sea:after{top:42%;opacity:.55}
+    .bottle{position:absolute;left:14%;top:22%;width:clamp(66px,10vw,96px);overflow:visible}
+    .night .bottle{filter:drop-shadow(0 0 8px #ffe39a66)}
+    .float{transform-box:view-box;transform-origin:36px 30px;transform:rotate(-8deg)}
+    .shore{position:absolute;left:-20%;right:-20%;bottom:-9vh;height:22vh;border-radius:50%;background:var(--sand)}
+    .cat{position:absolute;left:58%;bottom:4vh;width:clamp(84px,13vw,132px);height:auto;transform-origin:50% 100%}
+    .night .cat{filter:brightness(.72) saturate(.85)}
+    main{margin:auto;padding:7vh 24px 44vh;max-width:620px;text-align:center}
+    .code{margin:0;font:clamp(92px,22vw,164px)/1 'STXingkai','Xingkai SC','STKaiti',KaiTi,'Kaiti SC',serif;letter-spacing:.06em;color:var(--code)}
+    .night .code{text-shadow:0 0 28px #ffe59955}
+    h1{margin:14px 0 8px;font:500 clamp(24px,6vw,34px)/1.4 'STXingkai','Xingkai SC','STKaiti',KaiTi,'Kaiti SC',serif;letter-spacing:.08em}
+    main p:not(.code){margin:0;color:var(--soft)}
+    .actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 24px;margin-top:26px}
+    .actions a{font-weight:600;letter-spacing:.08em;color:inherit;text-decoration:none}
+    .actions .home{padding:12px 30px;border-radius:45px;background:#103d60;color:#fff;box-shadow:0 7px 18px #13476f30;transition:background .22s,transform .22s}
+    .actions .home:hover{background:#1b5885;transform:translateY(-2px)}
+    .night .actions .home{background:#ffe599;color:#14294a}
+    .night .actions .home:hover{background:#fff1bb}
+    .actions .more{padding:12px 4px}
+    .actions .more:hover{text-decoration:underline}
+    a:focus-visible{outline:3px solid #ec8d14;outline-offset:4px}
+    /* 横屏手机等矮屏幕：压低海面、缩小文字和小猫，避免互相遮挡。 */
+    @media(max-height:520px){
+      .sea{height:25%}
+      .bottle{top:14%;width:56px}
+      .cat{bottom:3vh;width:clamp(52px,15vh,78px)}
+      main{padding:4vh 24px 28vh}
+      .code{font-size:clamp(60px,17vh,100px)}
+      h1{margin-top:6px}
+      .actions{margin-top:14px}
+    }
+    @media(prefers-reduced-motion:no-preference){
+      .sea:before{animation:waves 18s linear infinite}
+      .sea:after{animation:waves 26s linear infinite reverse}
+      .float{animation:bob 4.6s ease-in-out infinite}
+      .cat{animation:breathe 4.8s ease-in-out infinite}
+      .night .scene:before{animation:twinkle 3.6s ease-in-out infinite alternate}
+    }
+    @keyframes waves{to{background-position:160px 0}}
+    @keyframes bob{0%,100%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(-3.5px) rotate(-4deg)}}
+    @keyframes breathe{50%{transform:scaleY(1.025)}}
+    @keyframes twinkle{to{opacity:.55}}
+  </style>
+</head>
+<body>
+  <div class="scene" aria-hidden="true">
+    <i class="orb"></i>
+    <div class="sea">
+      <svg class="bottle" viewBox="0 0 72 48">
+        <g class="float">
+          <path d="M20 17H43c5 0 7 5 11.5 5.5H59v9h-4.5C50 32 48 37 43 37H20a10 10 0 0 1 0-20z" fill="#e6f8ff59" stroke="#f5fdff" stroke-width="1.6" stroke-linejoin="round"/>
+          <rect x="16" y="21.5" width="26" height="11" rx="5.5" fill="#fff4d8"/>
+          <path d="M28 21.5h3v11h-3z" fill="#e8676a"/>
+          <path d="M17 20.5h21" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>
+          <rect x="59" y="23.5" width="6" height="7" rx="1.6" fill="#c98f5a" stroke="#9a6334"/>
+        </g>
+        <path d="M6 37.5q7.5-3 15 0t15 0 15 0 15 0" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>
+      </svg>
+    </div>
+    <i class="shore"></i>
+    <img class="cat" src="/assets/preview/cat.webp" alt="" width="229" height="260">
+  </div>
+  <main>
+    <p class="code">404</p>
+    <h1>这一页被海浪卷走了</h1>
+    <p>你要找的页面可能漂去了别处，<br>先回到海边吹吹风吧。</p>
+    <div class="actions">
+      <a class="home" href="/">回到海边</a>
+      <a class="more" href="/#projects">看看个人项目</a>
+    </div>
+  </main>
+</body>
+</html>

@@ -693,6 +693,7 @@ setTimeout(() => createApp({
     }
     onBeforeUnmount(() => clearTimeout(shareTimer))
     const postcard = usePostcard(weather, night)
+    const bottle = useDriftBottle()
     const { scene, halo, bars, reactiveArt, connect } = useRhythm(audio, playing, playerOpen, night, song)
     // 灯光与场景使用同一帧开始的动画。天气变化以解码完成为准，昼夜以实际亮度模式为准。
     const beam = ref(false)
@@ -804,6 +805,6 @@ setTimeout(() => createApp({
       return minutes + ':' + remainder
     }
 
-    return { recommended, recommendNote, recommendedPlaying, playRecommended, shareRecommended, shareStatus, postcard, showBackTop, shore, hobbies, hobby, hobbyIndex, hobbiesSection, activeSection, projects, projectsVersion, projectsSection, projectDialog, selectedProject, showProject, beam, starry, preview, weather, weatherBox, signatureKey, profileName, uptime, familySection, copyStatus, copyQQ, revealName, hideName, cardTilt, resetCard, modes, mode, night, choose, scene, halo, bars, reactiveArt, jump, aboutOpen, aboutPanel, contacts, playerOpen, playerTrigger, playerClose, openPlayer, closePlayer, dock, listTrigger, hideList, listOpen, playlist, song, selectSong, following, followWeather, volume, muted, setVolume, toggleMuted, audio, playing, duration, position, musicMessage, sync, onPlay, toggle, seek, formatTime }
+    return { recommended, recommendNote, recommendedPlaying, playRecommended, shareRecommended, shareStatus, postcard, bottle, showBackTop, shore, hobbies, hobby, hobbyIndex, hobbiesSection, activeSection, projects, projectsVersion, projectsSection, projectDialog, selectedProject, showProject, beam, starry, preview, weather, weatherBox, signatureKey, profileName, uptime, familySection, copyStatus, copyQQ, revealName, hideName, cardTilt, resetCard, modes, mode, night, choose, scene, halo, bars, reactiveArt, jump, aboutOpen, aboutPanel, contacts, playerOpen, playerTrigger, playerClose, openPlayer, closePlayer, dock, listTrigger, hideList, listOpen, playlist, song, selectSong, following, followWeather, volume, muted, setVolume, toggleMuted, audio, playing, duration, position, musicMessage, sync, onPlay, toggle, seek, formatTime }
   },
 }).mount('#mount'))

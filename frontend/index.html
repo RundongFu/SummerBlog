@@ -27,7 +27,7 @@
   <link rel="preload" as="image" href="assets/arrival-companion.svg" fetchpriority="high">
   <link rel="preload" as="image" href="assets/preview/cat.webp" fetchpriority="high">
   <link rel="stylesheet" href="assets/arrival.css">
-  <link rel="icon" href="assets/preview/avatar.webp">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
 </head>
 <body>
 <template id="ink-signature">
@@ -111,6 +111,7 @@
   <script src="assets/github-projects.js"></script>
   <script src="assets/shore-life.js"></script>
   <script src="assets/postcard.js"></script>
+  <script src="assets/drift-bottle.js"></script>
   <script src="app.js"></script>
 </template>
 
@@ -305,6 +306,20 @@
         </div>
       </div>
     </div>
+    <button type="button" class="drift-bottle" title="捞一个漂流瓶" aria-label="捞一个漂流瓶" @click="bottle.open()">
+      <svg viewBox="0 0 72 48" aria-hidden="true">
+        <ellipse class="bottle-ripple" cx="36" cy="38" rx="27" ry="4.5"/>
+        <g class="bottle-float">
+          <path class="bottle-glass" d="M20 17H43c5 0 7 5 11.5 5.5H59v9h-4.5C50 32 48 37 43 37H20a10 10 0 0 1 0-20z"/>
+          <rect class="bottle-paper" x="16" y="21.5" width="26" height="11" rx="5.5"/>
+          <path class="bottle-ribbon" d="M28 21.5h3v11h-3z"/>
+          <circle class="bottle-light" cx="47.5" cy="27" r="2"/>
+          <path class="bottle-shine" d="M17 20.5h21"/>
+          <rect class="bottle-cork" x="59" y="23.5" width="6" height="7" rx="1.6"/>
+        </g>
+        <path class="bottle-wave" d="M6 37.5q7.5-3 15 0t15 0 15 0 15 0"/>
+      </svg>
+    </button>
   </section>
   <section id="projects" ref="projectsSection" tabindex="-1" aria-labelledby="projects-title" :class="{'projects-still':!reactiveArt}">
     <div class="folio-sky" aria-hidden="true"></div>
@@ -461,6 +476,17 @@
         <small role="status">{{postcard.status}}</small>
       </div>
     </form>
+  </dialog>
+  <dialog :ref="el => bottle.dialog = el" class="bottle-dialog" aria-labelledby="bottle-title" aria-describedby="bottle-text" @click.self="bottle.close()">
+    <div class="bottle-note">
+      <h3 id="bottle-title">捞到一个漂流瓶</h3>
+      <div id="bottle-text" class="bottle-text" aria-live="polite"><transition name="caption" mode="out-in"><p :key="bottle.text">{{bottle.text}}</p></transition></div>
+      <p class="bottle-sign">—— 夏陌</p>
+      <div class="visitor-actions">
+        <button type="button" class="bottle-again" @click="bottle.fish()">再捞一个</button>
+        <button type="button" class="visitor-ghost" @click="bottle.close()">放回海里</button>
+      </div>
+    </div>
   </dialog>
 </div>
 </div>

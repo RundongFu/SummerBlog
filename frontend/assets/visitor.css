@@ -61,3 +61,53 @@ html:has(.postcard-dialog[open]){overflow:hidden}
 @media(max-width:760px){.back-top{padding:10px}.back-top span{display:none}}
 /* 手机上展开的播放器占满底部，暂时收起返回页首按钮。 */
 @media(max-width:760px){.theme-picker:not(.is-compact) ~ .back-top{display:none}}
+
+/* 海边漂流瓶：漂在联系我下方的海面上，点开是一张站长写的小纸条。
+   海面高度与 profile-bay.js 一致（区域高度的 16.5%，有上限），瓶子放在离岸较近的位置。 */
+.drift-bottle{position:absolute;z-index:1;left:22%;bottom:calc(min(16.5%,155px)*.35);width:76px;height:52px;padding:0;border:none;border-radius:14px;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .3s}
+.drift-bottle:hover{transform:translateY(-3px) scale(1.06)}
+.drift-bottle svg{display:block;width:100%;height:100%;overflow:visible}
+.bottle-float{transform-box:view-box;transform-origin:36px 30px;transform:rotate(-8deg)}
+.bottle-glass{fill:#e6f8ff59;stroke:#f5fdff;stroke-width:1.6;stroke-linejoin:round}
+.bottle-paper{fill:#fff4d8;stroke:none}
+.bottle-ribbon{fill:#e8676a;stroke:none}
+.bottle-cork{fill:#c98f5a;stroke:#9a6334;stroke-width:1}
+.bottle-shine,.bottle-ripple,.bottle-wave{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round}
+.bottle-shine{opacity:.85}
+.bottle-ripple{opacity:.45;stroke-width:1.2}
+.bottle-wave{opacity:.75}
+/* 夜里瓶中亮着一点萤火。 */
+.bottle-light{fill:#ffe28a;stroke:none;opacity:0;transition:opacity var(--day-cycle)}
+.night .bottle-light{opacity:1}
+.night .bottle-glass{fill:#bfe6ff33;stroke:#d6f1ff}
+.night .drift-bottle svg{filter:drop-shadow(0 0 7px #ffe39a80)}
+@media(max-width:760px){.drift-bottle{left:12%;bottom:calc(min(16.5%,185px)*.35)}}
+
+.bottle-dialog{width:min(90vw,420px);padding:0;border:none;background:none;overflow:visible}
+.bottle-dialog::backdrop{background:#06264370;backdrop-filter:blur(6px)}
+html:has(.bottle-dialog[open]){overflow:hidden}
+.bottle-note{padding:28px 30px 24px;border-radius:6px 18px 8px 16px;background:linear-gradient(#fffaf0,#f5e8cc);color:#3b2f22;box-shadow:0 24px 70px #0018314d,inset 0 0 0 1px #e5d2ab;rotate:-1deg}
+.night .bottle-note{background:linear-gradient(#f4ead2,#e4d3ad)}
+.bottle-note h3{margin:0 0 12px;font-size:13px;font-weight:600;letter-spacing:.3em;color:#9b7547}
+/* 纸条上的横线与行高对齐，固定三行高度，换纸条时弹窗不跳动。 */
+.bottle-text{min-height:5.4em;font:22px/1.8 'STKaiti',KaiTi,'Kaiti SC',serif;color:#2f2a24;background:repeating-linear-gradient(transparent 0 calc(1.8em - 1px),#dcc8a0 calc(1.8em - 1px) 1.8em)}
+.bottle-text p{margin:0}
+.bottle-sign{margin:10px 0 0;text-align:right;font:20px 'STKaiti',KaiTi,'Kaiti SC',serif;color:#6b5a45}
+.bottle-note .visitor-actions{margin-top:18px}
+/* 纸条昼夜都是米色，按钮固定用深蓝，不随夜间换成黄色。 */
+.bottle-again{display:inline-flex;align-items:center;padding:9px 20px;border-radius:45px;background:#103d60;color:#fff;font-size:14px;font-weight:600;letter-spacing:.06em;box-shadow:0 7px 18px #13476f30;transition:background .22s}
+.bottle-again:hover{background:#1b5885}
+@media(prefers-reduced-motion:no-preference){
+  .bottle-float{animation:bottle-bob 4.6s ease-in-out infinite}
+  .bottle-ripple{transform-box:fill-box;transform-origin:center;animation:bottle-ripple 4.6s ease-out infinite}
+  .bottle-wave{animation:bottle-wave 4.6s ease-in-out infinite}
+  .night .bottle-light{animation:bottle-firefly 2.6s ease-in-out infinite}
+  .bottle-dialog,.bottle-dialog::backdrop{transition:opacity .32s,translate .45s cubic-bezier(.2,.8,.25,1),scale .45s cubic-bezier(.2,.8,.25,1),display .45s allow-discrete,overlay .45s allow-discrete;opacity:0}
+  .bottle-dialog{translate:0 40px;scale:.7}
+  .bottle-dialog[open],.bottle-dialog[open]::backdrop{opacity:1;translate:0 0;scale:1}
+  @starting-style{.bottle-dialog[open],.bottle-dialog[open]::backdrop{opacity:0}.bottle-dialog[open]{translate:0 40px;scale:.7}}
+}
+@keyframes bottle-bob{0%,100%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(-3.5px) rotate(-4deg)}}
+@keyframes bottle-ripple{from{transform:scale(.7);opacity:.55}to{transform:scale(1.18);opacity:0}}
+@keyframes bottle-wave{0%,100%{transform:translateX(0)}50%{transform:translateX(-3px)}}
+@keyframes bottle-firefly{50%{opacity:.3}}

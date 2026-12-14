@@ -27,5 +27,7 @@ npm run build
 - `frontend/app.js` 管理内容、导航、主题和播放器状态。
 - `frontend/assets/weather.js` 管理天气和场景配置。
 - `frontend/assets/shore-life.js`、`starry.js` 和 `rhythm.js` 管理海岸动画、星月夜和音乐律动。
+- `frontend/assets/drift-bottle.js` 存放漂流瓶里的纸条，可以直接增删。
+- `frontend/404.html` 是独立的找不到页面，构建时会一并输出，托管平台在路径不存在时返回它。
 
 

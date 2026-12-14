@@ -8,9 +8,16 @@ const types={'.css':'text/css','.js':'text/javascript','.jpg':'image/jpeg','.web
 const clients=new Set()
 const reload='<script>new EventSource("/__reload").onmessage=()=>location.reload()</script>'
 let timer
+// 不存在的路径返回自定义 404 页面，与线上托管的行为一致。
+async function notFound(res){
+  try{
+    const html=await readFile(new URL('404.html',root),'utf8')
+    res.writeHead(404,{'Content-Type':'text/html; charset=utf-8'}).end(html.replace('</body>',reload+'</body>'))
+  }catch{if(!res.headersSent)res.writeHead(404);res.end()}
+}
 for(const folder of ['./','assets/']){
   watch(new URL(folder,root),(_,file)=>{
-    if(folder==='./'&&!['index.html','app.js','style.css'].includes(file))return
+    if(folder==='./'&&!['index.html','404.html','app.js','style.css'].includes(file))return
     clearTimeout(timer)
     timer=setTimeout(()=>{for(const res of clients)res.write('data: reload\n\n')},120)
   })
@@ -29,7 +36,7 @@ const server=createServer(async(req,res)=>{
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html.replace('</body>',reload+'</body>'));return
     }
     const type=types[extname(path)]
-    if(!type||!/^\/(app\.js|style\.css|assets\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*)$/.test(path))return res.writeHead(404).end()
+    if(!type||!/^\/(app\.js|style\.css|assets\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*)$/.test(path))return notFound(res)
     const file=new URL(path.slice(1),root),{size}=await stat(file)
     const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'')
     const start=range?Number(range[1]):0,end=range?.[2]?Math.min(size-1,Number(range[2])):size-1
@@ -40,7 +47,7 @@ const server=createServer(async(req,res)=>{
     if(req.method==='HEAD')return res.end()
     const stream=createReadStream(file,{start,end})
     res.on('close',()=>stream.destroy());stream.on('error',()=>res.destroy()).pipe(res)
-  }catch{res.writeHead(404).end()}
+  }catch{notFound(res)}
 })
 let port=5173
 function start(){server.listen(port,'127.0.0.1')}

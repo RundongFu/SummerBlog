@@ -2,7 +2,7 @@ import { mkdir, cp, copyFile, readFile, writeFile } from 'node:fs/promises'
 
 const dist = new URL('./dist/', import.meta.url)
 await mkdir(dist, { recursive: true })
-for (const file of ['style.css', 'app.js']) {
+for (const file of ['style.css', 'app.js', '404.html']) {
   await copyFile(new URL(file, import.meta.url), new URL(file, dist))
 }
 await cp(new URL('./assets/', import.meta.url), new URL('./assets/', dist), { recursive: true })
