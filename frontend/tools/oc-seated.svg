@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1020" viewBox="0 0 300 340">
+ <defs>
+  <linearGradient id="back" x1="0" y1="0" x2=".22" y2="1">
+   <stop stop-color="#344e63"/><stop offset=".39" stop-color="#779363"/><stop offset=".68" stop-color="#a6c77a"/><stop offset="1" stop-color="#547478"/>
+  </linearGradient>
+  <radialGradient id="head" cx=".45" cy=".9" r=".91">
+   <stop stop-color="#799e7c"/><stop offset=".46" stop-color="#a4cc76"/><stop offset=".8" stop-color="#caf478"/><stop offset="1" stop-color="#f9ffad"/>
+  </radialGradient>
+  <linearGradient id="rim"><stop stop-color="#baffea"/><stop offset=".3" stop-color="#d6ff97"/><stop offset=".76" stop-color="#fffda4"/><stop offset="1" stop-color="#ffcf82"/></linearGradient>
+  <linearGradient id="paws" x1="0" x2="0" y2="1"><stop stop-color="#739b69"/><stop offset=".55" stop-color="#bee97f"/><stop offset="1" stop-color="#719275"/></linearGradient>
+  <linearGradient id="bud" x1="0" x2="0" y2="1"><stop stop-color="#fffc77"/><stop offset=".15" stop-color="#acff34"/><stop offset=".62" stop-color="#3dd243"/><stop offset="1" stop-color="#118350"/></linearGradient>
+  <radialGradient id="light"><stop stop-color="#fffdf1"/><stop offset=".46" stop-color="#fff4a1"/><stop offset="1" stop-color="#ffda60"/></radialGradient>
+  <filter id="blur"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="paper"><feTurbulence baseFrequency=".53" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  <path id="silhouette" d="M54 142Q37 108 50 74Q55 55 78 35Q85 30 96 40L137 76Q152 72 170 77Q216 30 225 36Q256 60 255 98Q255 128 245 145L268 134Q268 151 249 165L270 158Q264 184 233 194Q247 201 250 221Q234 214 214 216Q181 228 149 226Q111 226 83 217Q66 213 45 221Q49 202 66 193Q38 181 30 159L51 165Q34 151 33 133Z"/>
+  <clipPath id="face"><use href="#silhouette"/></clipPath>
+ </defs>
+ <g stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#364f57" stroke-width="3.4">
+   <!-- 双膝向前收，脚掌在身体两侧露出。 -->
+   <path fill="url(#paws)" d="M116 270Q84 248 65 259Q50 267 52 282Q31 290 48 305Q64 315 99 304ZM193 266Q220 247 237 254Q249 259 249 279Q269 287 254 299Q243 308 206 305Z"/>
+   <path fill="url(#back)" d="M105 187Q89 217 94 243C96 260 67 268 71 296C76 337 225 337 232 293Q234 276 215 257Q204 242 198 192Z"/>
+   <path fill="url(#paws)" d="M103 207Q82 220 78 244Q76 265 60 286C39 296 42 310 56 313Q86 323 93 296Q104 274 109 252M202 201Q224 219 228 245Q231 267 246 281Q271 292 255 306Q235 321 219 301Q207 284 200 249"/>
+  </g>
+  <path fill="#355c72" opacity=".48" d="M93 237Q139 256 208 228L202 201L99 202Z" filter="url(#blur)"/>
+  <path fill="none" stroke="url(#rim)" stroke-width="4" d="M82 238Q79 266 60 288L52 294M225 240Q230 268 247 284L255 289"/>
+  <path fill="none" stroke="#527454" stroke-width="3.2" d="M57 312Q56 306 61 303M69 313L72 306M246 309L243 301M255 303L251 297"/>
+  <path fill="none" stroke="#daff9e" stroke-width="2.3" opacity=".5" d="M111 278Q116 271 124 269M115 284L122 279M182 293L189 289"/>
+  <g transform="rotate(5 150 207)">
+   <path d="M114 85Q99 52 83 25M191 84Q211 42 220 26" fill="none" stroke="#456032" stroke-width="13"/>
+   <path d="M114 85Q99 52 83 25M191 84Q211 42 220 26" fill="none" stroke="#e6f772" stroke-width="7"/>
+   <g fill="url(#light)" stroke="#73843c" stroke-width="2.8"><ellipse cx="82" cy="25" rx="10" ry="12"/><ellipse cx="221" cy="24" rx="10" ry="12"/></g>
+   <use href="#silhouette" fill="url(#head)" stroke="#365656" stroke-width="3.3"/>
+   <g clip-path="url(#face)">
+    <path fill="none" stroke="url(#rim)" stroke-width="9" d="M52 141Q34 76 80 35Q87 25 141 79M163 82Q222 17 231 39Q271 91 245 143M246 145L271 132M35 137L57 145"/>
+    <path fill="#ffffb2" opacity=".36" d="M53 109Q48 68 81 43L93 50L78 49Q60 70 53 109M220 41Q255 71 249 111Q244 76 220 41"/>
+    <path fill="#42647a" opacity=".23" d="M37 168Q161 254 261 157L275 243H30Z" filter="url(#blur)"/>
+    <path fill="#c9f2b9" opacity=".6" d="M40 144Q48 161 81 169L57 167L66 174Q47 165 40 144"/>
+    <path fill="#fff9a6" opacity=".77" d="M264 145Q260 161 228 168L243 160L238 158Q252 156 264 145M257 171Q244 184 223 188L243 179L235 180Z"/>
+    <path fill="#fffbc0" opacity=".6" d="M63 82L68 72L67 78L64 85ZM230 74L234 81L232 83Z"/>
+    <path fill="#657b51" opacity=".55" filter="url(#blur)" d="M110 73Q153 52 194 76L179 97Q149 111 111 78"/>
+    <path fill="#fff" filter="url(#paper)" opacity=".12" d="M20 26H278V233H20Z"/>
+   </g>
+   <!-- 头顶的小伙伴趴在双耳之间。 -->
+   <g stroke="#387a48" stroke-width="2" fill="url(#bud)">
+    <path d="M129 52L116 45L124 43Q125 12 134 10Q142 9 152 18Q162 7 171 11Q177 20 177 40L188 44L176 50Q177 60 169 62L130 65Z"/>
+    <path d="M145 44Q125 49 121 71Q126 84 137 90Q149 91 152 74Q159 92 169 86Q188 76 179 64Q174 52 160 44Z"/>
+    <path d="M121 71Q136 64 145 83Q143 94 133 88Q122 81 121 71M159 82Q163 68 180 69Q184 76 170 86Q164 92 159 82" fill="#29bf52"/>
+    <path fill="none" stroke="#e8fa4b" stroke-width="5" d="M134 16L141 20M171 16L164 21M151 23L152 47"/>
+    <path fill="#fff474" stroke="none" d="M145 22Q152 11 160 22L153 28Z"/>
+   </g>
+  </g>
+ </g>
+</svg>

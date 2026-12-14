@@ -1,0 +1,55 @@
+/* 开场独立于主页样式，弱网下也可直接绘制签名。 */
+[v-cloak]{display:none!important}
+#arrival p{margin:0}
+#arrival button{background:none;border:0;cursor:pointer;font:inherit}
+#arrival svg{display:block;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9;fill:none}
+@keyframes arrival-stroke{0%{stroke-dashoffset:1;opacity:0}2%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
+html:has(#arrival){overflow:hidden}
+#arrival{position:fixed;inset:0;z-index:10000;isolation:isolate;color:#ffefce;background:linear-gradient(#091634,#325a98 48%,#fbbda6 57%,#253d73 67%,#080e22);overflow:hidden;touch-action:none;user-select:none}
+#arrival.departing{
+  pointer-events:none;
+  /* 上下各一屏，中间半屏羽化；初始时视口全部落在实色区。 */
+  -webkit-mask:linear-gradient(#000 40%,#000e 44%,#0008 50%,#0002 56%,transparent 60%) 0 0/100% 250% no-repeat;
+  mask:linear-gradient(#000 40%,#000e 44%,#0008 50%,#0002 56%,transparent 60%) 0 0/100% 250% no-repeat;
+}
+#arrival.departing :is(.arrival-meter,button){opacity:0;transition:opacity .24s ease-out}
+#arrival picture,#arrival picture img,#arrival canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#arrival picture{animation:arrive-in .4s both}
+#arrival:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 76% 47%,#ffddb69c,transparent 68%);opacity:0;transition:opacity .7s}
+#arrival.departing:after{opacity:.32}
+.arrival-heading{position:absolute;top:22%;left:50%;transform:translate(-50%,-50%);text-align:center;width:min(45vw,78dvh,930px)}
+.arrival-ink{transform:rotate(-3deg);aspect-ratio:500/112;filter:drop-shadow(0 0 13px #ffd8ae5e) drop-shadow(0 3px 3px #14245966)}
+.arrival-ink svg{width:100%;height:auto;overflow:visible}
+.arrival-ink path{stroke-dasharray:1 1;animation:arrival-stroke calc(var(--time)*.56) calc(var(--start)*.54) ease-out backwards}
+#arrival .arrival-heading p{display:flex;align-items:center;justify-content:center;gap:1em;white-space:nowrap;font:500 clamp(14px,min(1.5vw,2.45dvh),28px)/1.6 'STKaiti',KaiTi,'Kaiti SC',serif;letter-spacing:.24em;text-shadow:0 2px 6px #0a204a;margin:clamp(14px,3.2dvh,40px) 0 0;animation:arrive-in .85s .46s both}
+.arrival-heading p:before,.arrival-heading p:after{content:'';height:1px;width:13%;background:linear-gradient(90deg,transparent,#ffe7b8)}
+.arrival-heading p:after{transform:rotate(180deg)}
+/* 以礁石顶面为锚点，竖屏保持角色的原始比例。 */
+#arrival .arrival-oc{position:absolute;bottom:16.75%;left:50%;transform:translateX(-18%);height:min(21.5%,46vw);aspect-ratio:300/340;pointer-events:none}
+.arrival-oc:before{content:'';position:absolute;inset:88% 3% -1%;background:radial-gradient(ellipse,#0b122bc9 12%,#11193699 43%,transparent 70%);transform:rotate(3deg)}
+/* 两只猫共用同一坐标系，透明留白计入坐高，围巾留在礁石左侧。 */
+#arrival .arrival-companion{position:absolute;left:-68%;top:-12%;width:125%;max-width:none;height:auto;transform-origin:42% 83%;animation:oc-breathe 3.9s ease-in-out -1.25s infinite}
+.arrival-figure{position:absolute;inset:0;transform-origin:50% 98%;animation:oc-breathe 3.4s ease-in-out infinite}
+#arrival .arrival-figure img{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 3px #18305644)}
+.arrival-figure:before,.arrival-figure:after{content:'';position:absolute;top:6.3%;z-index:1;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,#fffde5 0%,#fff4a38a 15%,#dfff5340 36%,transparent 70%);animation:oc-glow 2.1s ease-in-out infinite alternate}
+.arrival-figure:before{left:32.7%;top:5.8%}.arrival-figure:after{left:79%;top:9.2%;animation-delay:-.25s}
+@keyframes oc-breathe{50%{transform:scale(1.006,.985) rotate(.65deg)}}
+@keyframes oc-glow{from{opacity:.48}to{opacity:1}}
+.arrival-meter{position:absolute;left:50%;transform:translateX(-50%);bottom:max(3.4%,env(safe-area-inset-bottom));text-align:center;width:min(29vw,350px);font:italic clamp(14px,2dvh,22px)/1.35 Georgia,serif;letter-spacing:.09em;font-variant-numeric:tabular-nums}
+.arrival-meter div{height:2px;background:#eff4ff42;margin-bottom:clamp(7px,1.45dvh,16px);border-radius:3px}
+.arrival-meter i{background:linear-gradient(90deg,#df9a73,#fff1be);position:relative;display:block;width:0;height:100%;box-shadow:0 0 9px #ffce8166}
+.arrival-meter i:after{content:'';position:absolute;top:1px;right:0;transform:translate(50%,-50%) rotate(45deg);width:8px;height:8px;background:#fffbda;box-shadow:0 0 9px 2px #ffbf65,0 0 20px #ffd778}
+#arrival button{position:absolute;right:max(2vw,env(safe-area-inset-right));top:max(1.8%,env(safe-area-inset-top));color:#fff7e4;padding:12px 16px;letter-spacing:.12em;font-size:13px;opacity:.76;transition:opacity .3s,transform .3s}
+#arrival button:hover,#arrival button:focus-visible{opacity:1;transform:translateY(-2px)}
+@keyframes arrive-in{from{opacity:0}to{opacity:1}}
+@media(max-aspect-ratio:1/1){.arrival-heading{width:min(80vw,62dvh);top:24%}#arrival .arrival-heading p{font-size:clamp(14px,3.7vw,21px)}.arrival-meter{width:min(55vw,310px)}}
+@media(max-height:490px){.arrival-meter{bottom:1.8%;font-size:12px}#arrival .arrival-heading p{font-size:12px;margin-top:7px}#arrival button{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#arrival,#arrival *{animation:none!important;transition:none!important}}
+
+
+#arrival .arrival-status{position:absolute;bottom:11%;width:100%;text-align:center;font:14px/1.6 system-ui;text-shadow:0 1px 6px #081532}
+#arrival .detail{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .55s}
+#arrival .detail.loaded{opacity:1}
+#arrival.lite .arrival-ink,#arrival.lite .arrival-figure img{filter:none}
+#arrival.lite.departing{mask:none;-webkit-mask:none}
+#arrival.departing .arrival-status{display:none}

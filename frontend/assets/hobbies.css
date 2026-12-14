@@ -1,0 +1,53 @@
+/* 海边唱片架 */
+#hobbies{--sea-ink:#3e6070;--sleeve:#fffbef;--gold:#f6ab32;position:relative;isolation:isolate;overflow:hidden;min-height:100svh;display:flex;flex-direction:column;outline:none;background:#fff8e5;padding:clamp(24px,4svh,52px) 5% 135px;transition:background-color var(--day-cycle)}
+.night #hobbies{--sea-ink:#d1e8ef;--gold:#ffd27b;background:#10203c}
+.hobby-horizon,.hobby-horizon:before,.hobby-horizon:after{position:absolute;inset:0;pointer-events:none}
+.hobby-horizon{z-index:-1;mask-image:linear-gradient(#0005,transparent 48%,#0002 67%,#000b);background:url(spring.webp) left 58%/cover}
+.hobby-horizon:before{content:'';background:url(night-spring.webp) left 58%/cover;opacity:0;transition:opacity var(--day-cycle)}
+.night .hobby-horizon:before{opacity:1}
+.hobby-inner{margin:auto;width:min(85vw,1120px);display:grid;grid-template-columns:1fr 1.08fr;grid-template-rows:auto 1fr;column-gap:6%;padding:clamp(40px,7svh,90px) 0 24px;align-items:start}
+#hobby-title{font-size:clamp(40px,4.6vw,70px);display:flex;align-items:start}
+#hobby-title > svg{width:.83em;height:.83em;stroke:none;fill:var(--gold);transform:rotate(12deg)}
+.hobby-choices{display:flex;gap:clamp(15px,2.2vw,38px);margin:clamp(18px,3.5svh,40px) 0 28px;border-bottom:1px solid #7498a955}
+.hobby-choices button,.hobby-link{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:clamp(14px,1.25vw,18px);white-space:nowrap;position:relative;transition:color .4s,transform .35s,background-color var(--day-cycle)}
+.hobby-choices button{padding:10px 0 14px;color:var(--sea-ink)}
+.hobby-choices button:after{content:'';position:absolute;inset:auto 0 -2px;height:4px;border-radius:100%;background:var(--gold);transform:scaleX(0);transition:transform .4s}
+.hobby-choices [aria-pressed=true]{color:var(--ink)}
+.hobby-choices [aria-pressed=true]:after{transform:scaleX(1) rotate(-2deg)}
+#hobby-story{min-height:235px}
+#hobby-story h3{margin:0 0 10px;font-size:clamp(21px,1.9vw,29px);letter-spacing:.045em}
+#hobby-story p{font-size:clamp(15px,1.2vw,18px);line-height:1.96;color:var(--sea-ink);transition:color var(--day-cycle)}
+.hobby-link{border-radius:50px;padding:12px 23px;background:var(--ink);color:var(--paper);margin-top:24px;font-size:15px;box-shadow:0 8px 20px #0b36591c}
+a.hobby-link svg{transform:rotate(180deg)}
+.hobby-art{grid-column:2;grid-row:1/3;position:relative;align-self:center;width:100%;aspect-ratio:1.36;transform:rotate(4deg)}
+.hobby-art>svg{position:absolute;bottom:-10%;left:-7%;width:22%;height:auto;stroke:var(--gold);stroke-width:6;transform:rotate(14deg)}
+.hobby-record,.hobby-sleeve{position:absolute;aspect-ratio:1;box-shadow:0 22px 38px #051b3b38,0 4px 10px #061f362b}
+.hobby-record{right:0;top:3%;width:69%;border-radius:50%;background:repeating-radial-gradient(circle,#0a182800 0 2px,#92a9bd4a 2.5px 3px),conic-gradient(#122239,#455e74 13%,#0a1928 23%,#112139 46%,#567087 61%,#18243c 73%,#091623);border:4px solid #192438;display:grid;place-items:center}
+.hobby-record i{display:block;width:38%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#132842 5%,#fff7dd 6% 8%,transparent 9% 61%,#fff7dd 62% 63%,transparent 64%),linear-gradient(150deg,#f2af49 45%,#fee7a6 46% 50%,#ef9350 51%);}
+.hobby-record i:before{content:'夏陌';display:block;text-align:center;margin-top:12%;font:700 clamp(12px,1.4vw,20px) KaiTi,serif;color:#322b25}
+.hobby-sleeve{width:73.53%;inset:0 auto auto 0;overflow:hidden;border:clamp(6px,.7vw,12px) solid var(--sleeve);border-radius:5px;background:var(--sleeve);transform:rotate(-7deg)}
+.hobby-sleeve img{width:100%;height:100%;object-fit:cover;object-position:74% center}
+.hobby-label{position:absolute;inset:auto 0 0 0;padding:20% 7% 6%;background:linear-gradient(transparent,#07253cbb);color:#fffbeb;letter-spacing:.12em;font:bold clamp(22px,2.5vw,36px)/1.4 KaiTi,serif}
+.hobby-label small{display:block;letter-spacing:.14em;font:500 12px/2 sans-serif}
+@media(hover:hover){.hobby-choices button:hover,.hobby-link:hover{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:no-preference){
+  .hobby-record{animation:groove 15s linear infinite paused} #hobbies:not(.hobby-still) .spins{animation-play-state:running}
+  @keyframes groove{to{transform:rotate(360deg)}}
+  .jacket-enter-active,.jacket-leave-active{transition:opacity .55s,transform .62s}
+  .jacket-enter-from{opacity:0;transform:translate(8%,4%) rotate(3deg)}
+  .jacket-leave-to{opacity:0;transform:translate(-9%,-5%) rotate(-14deg)}
+  .hobby-note-enter-active,.hobby-note-leave-active{transition:opacity .24s,translate .24s}
+  .hobby-note-enter-from{opacity:0;translate:0 6px}.hobby-note-leave-to{opacity:0;translate:0 -5px}
+}
+@media(max-width:1100px){.bar nav{gap:1.65vw;font-size:13px;white-space:nowrap}.hobby-inner{width:90vw;column-gap:4%}}
+@media(max-width:980px){#hobbies{padding-bottom:165px}}
+@media(max-width:870px){.bar .weather{position:absolute;left:0;top:calc(100% + 10px)}}
+@media(max-width:760px){
+  #hobbies{padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+  .hobby-inner{grid-template-columns:100%;grid-template-rows:auto;max-width:440px;padding:22px 0 0;text-align:center}
+  .hobby-art{grid-column:1;grid-row:2;width:min(78vw,43svh,350px);margin:8px auto 36px}
+  #hobby-title,.hobby-choices{justify-content:center}.hobby-choices{margin:12px auto 18px;gap:6vw}
+  #hobby-story{min-height:217px}#hobby-story p{font-size:14px;line-height:1.85}.hobby-link{margin-top:15px;padding:10px 20px}
+}
+@media(max-width:542px){.bar nav .current{display:none}.bar nav{gap:2.3vw;font-size:12px}.bar .logo{font-size:0;gap:0}.bar .logo img{width:30px;height:30px}}
+@media(max-width:355px){.bar nav{font-size:11px;gap:1.8vw}.hobby-choices{gap:4vw}}

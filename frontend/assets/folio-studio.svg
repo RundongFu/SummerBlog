@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 936 1200" width="936" height="1200">
+<title>海岸建站工具 · 从浏览器窗口驶出的纸船</title>
+<defs>
+ <linearGradient id="sky" x2=".25" y2="1"><stop stop-color="#273372"/><stop offset=".33" stop-color="#6459aa"/><stop offset=".65" stop-color="#ff9391"/><stop offset="1" stop-color="#ffc478"/></linearGradient>
+ <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fffdd7"/><stop offset="1" stop-color="#ffac55"/></linearGradient>
+ <linearGradient id="water" x2=".25" y2="1"><stop stop-color="#73eee3"/><stop offset=".45" stop-color="#238ac0"/><stop offset="1" stop-color="#323586"/></linearGradient>
+ <linearGradient id="paper" x2="1" y2="1"><stop stop-color="#fffde8"/><stop offset="1" stop-color="#ffc999"/></linearGradient>
+ <path id="spark" d="M0-31Q3-4 21 0Q3 4 0 31Q-3 4-21 0Q-3-4 0-31" fill="#fff5be"/>
+ <pattern id="dots" width="23" height="23" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.3" fill="#fff1c8" opacity=".36"/></pattern>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".36" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+ <clipPath id="panel"><rect x="131" y="267" width="674" height="588" rx="35"/></clipPath>
+</defs>
+<path fill="url(#sky)" d="M0 0H936V1200H0Z"/>
+<path d="M0 0H936V320L0 775Z" fill="url(#dots)" opacity=".38"/>
+<g fill="none" stroke="#ffdbad" stroke-width="3" opacity=".66"><ellipse cx="445" cy="512" rx="582" ry="247" transform="rotate(-45 445 512)"/><path d="M-55 656Q166 10 980 165" stroke-dasharray="10 17"/></g>
+<use href="#spark" x="162" y="142"/><use href="#spark" x="813" y="167"/><use href="#spark" x="349" y="84"/><use href="#spark" x="73" y="553"/>
+<g transform="rotate(-7 468 535)"><rect x="155" y="227" width="695" height="590" rx="40" fill="#d287c8" stroke="#fad1df" stroke-width="7"/><rect x="137" y="245" width="691" height="591" rx="38" fill="#564c9f" stroke="#edb9ed" stroke-width="7"/>
+<g clip-path="url(#panel)"><path fill="#ff9990" d="M131 267H805V855H131Z"/><circle cx="491" cy="620" r="236" fill="#ffd288"/><circle cx="491" cy="620" r="196" fill="url(#sun)"/>
+<path fill="#fff3cb" d="M90 532H372Q366 504 320 503Q275 419 218 469Q137 442 90 532M589 463H850V391Q770 371 721 426Q635 406 589 463"/>
+<path d="M100 673L209 566L287 611L330 594L434 681L639 649L737 558L840 596V975H94Z" fill="#bd659e"/><path fill="#6b559a" d="M109 579L222 681L498 736L704 633L761 646L826 585V900H109Z"/><path d="M112 689H823V907H112Z" fill="#62d9d8"/>
+<path fill="#fff5da" d="M116 248H817V364H116Z"/><circle cx="191" cy="315" r="14" fill="#fd754f"/><circle cx="236" cy="315" r="14" fill="#ffc44b"/><circle cx="281" cy="315" r="14" fill="#42b5b2"/><path d="M661 298L640 315L661 332M729 298L750 315L729 332M706 291L683 339" stroke="#464677" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="10"/></g><rect x="131" y="267" width="674" height="588" rx="35" stroke="#fff5da" stroke-width="14" fill="none"/></g>
+<path fill="url(#water)" d="M0 735Q135 885 377 757T936 685V1200H0Z"/>
+<path d="M0 738Q129 891 377 757T936 686" fill="none" stroke="#aff9ec" stroke-width="14"/>
+<g transform="rotate(-10 480 777)"><ellipse cx="455" cy="890" rx="298" ry="34" fill="#155991" opacity=".66"/>
+<path fill="#ff7956" d="M188 756L523 483L753 753L459 857Z"/><path d="M523 483L490 793L188 756Z" fill="url(#paper)"/><path d="M523 483L564 693L665 757Z" fill="#ffbb64"/>
+<path fill="#ffad6a" d="M95 666L496 833L838 652L653 884L261 899Z"/><path d="M95 666L495 831L261 899Z" fill="#fff8df"/><path fill="#ff7a55" d="M261 899L495 831L653 884Z"/><path fill="url(#paper)" d="M261 899L838 652L653 884Z"/></g>
+<path d="M0 902Q131 848 285 914T637 893T936 851V1200H0Z" fill="#2b60ab"/><path d="M0 895C185 805 277 1043 592 907S912 848 951 859Q780 822 593 932C267 1072 161 838 0 922" fill="#a2f4eb"/>
+<path d="M0 1087C307 859 516 1266 936 924V1200H0Z" fill="#263a85"/><g fill="none" stroke="#73dfed" stroke-width="9" stroke-linecap="round"><path d="M172 997Q390 1120 582 1016M491 1112Q698 1094 842 978M45 1117Q120 1076 196 1097"/></g>
+<use href="#spark" x="718" y="1057"/><use href="#spark" x="239" y="925"/><use href="#spark" x="858" y="548"/><use href="#spark" x="359" y="462"/>
+<rect width="936" height="1200" filter="url(#grain)" opacity=".13" style="mix-blend-mode:soft-light"/>
+</svg>
