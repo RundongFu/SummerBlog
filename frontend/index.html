@@ -287,10 +287,6 @@
         <a class="family-entry" href="#projects" @click.prevent="jump('projects')"><svg aria-hidden="true"><use href="#down"/></svg>浏览个人项目</a>
         <a href="#home" @click.prevent="jump('home')" class="back"><svg><use href="#down"/></svg>回到海边</a>
         </div>
-        <p class="site-uptime" role="timer">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>
-          本站已运行 <span>{{ uptime }}</span>
-        </p>
       </div>
     </div>
   </section>
@@ -390,6 +386,14 @@
     </div>
   </section>
   </main>
+  <footer class="site-footer">
+    <p class="site-uptime" role="timer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>
+      本站已运行 <span>{{ uptime }}</span>
+    </p>
+    <p><span>©2026-2027 Summer . All Rights Reserved .</span>
+    <span>Made by <a href="https://summer.slatt.cn/" target="_blank" rel="noopener noreferrer">Summer</a> &amp; <a href="https://jinkra.slatt.cn/" target="_blank" rel="noopener noreferrer">Jinkra</a></span></p>
+  </footer>
   <div role="group" aria-label="昼夜模式" class="theme-picker" :class="{'is-compact':!playerOpen}">
     <button v-for="(label,id) in modes" :key="id" type="button" :aria-pressed="(preview?'night':mode)===id" @click="choose(id)" :title="id==='auto'?'跟随北京时间':label+'模式'">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path v-if="id==='night'" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/><g v-else><circle cx="12" cy="12" :r="id==='auto'?9:4"/><path :d="id==='auto'?'M12 6v6l4 2':'M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2'"/></g></svg>{{label}}

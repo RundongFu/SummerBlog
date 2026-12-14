@@ -554,3 +554,40 @@ dt{font-weight:bold}dd{margin-top:4px;color:#4e7186;overflow-wrap:anywhere}dd a{
 /* 栏目内容进场：由 v-reveal 添加类名，减少动态效果时不会加上。 */
 .reveal{transition:opacity .6s var(--ease) var(--reveal-delay,0s),translate .7s var(--ease) var(--reveal-delay,0s)}
 .reveal:not(.revealed){opacity:0;translate:0 14px}
+
+/* 页尾：顶边做成浪形与友链衔接，渐变海色上有两层慢速漂移的浪线和闪烁的星点。 */
+.site-footer{
+  --wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 40' preserveAspectRatio='none'%3E%3Cpath d='M0 20Q75 4 150 20T300 20T450 20T600 20V40H0Z'/%3E%3C/svg%3E");
+  position:relative;z-index:1;isolation:isolate;overflow:hidden;margin-top:-26px;
+  padding:58px 5% calc(186px + env(safe-area-inset-bottom));
+  color:#eaf6ff;text-align:center;font-size:13px;line-height:1.8;letter-spacing:.02em;
+  background:linear-gradient(#5fb2dc,#2a6fa6 38%,#163f74 70%,#0c2350);
+  -webkit-mask:var(--wave) 0 0/600px 28px repeat-x,linear-gradient(#000,#000) 0 26px/100% 100% no-repeat;
+  mask:var(--wave) 0 0/600px 28px repeat-x,linear-gradient(#000,#000) 0 26px/100% 100% no-repeat;
+  transition:background-color var(--day-cycle)
+}
+.night .site-footer{background:linear-gradient(#1c3b69,#122a52 40%,#0a1836 72%,#050b1d)}
+.site-footer:before,.site-footer:after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none}
+.site-footer:before{
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30Q75 10 150 30T300 30T450 30T600 30' fill='none' stroke='white' stroke-opacity='.16' stroke-width='2'/%3E%3C/svg%3E") 0 42%/600px 60px repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30Q112 50 225 30T450 30T675 30T900 30' fill='none' stroke='white' stroke-opacity='.1' stroke-width='2'/%3E%3C/svg%3E") 0 74%/900px 60px repeat-x;
+  animation:footer-waves 60s linear infinite
+}
+.site-footer:after{
+  background:
+    radial-gradient(circle,#fff 0 1.2px,transparent 2px) 8% 30%/1px 1px no-repeat,
+    radial-gradient(circle,#fff 0 1px,transparent 1.8px) 0 0/140px 90px,
+    radial-gradient(circle,#ffe9a8 0 1.3px,transparent 2px) 60px 40px/230px 120px;
+  opacity:.45;animation:footer-twinkle 3.6s ease-in-out infinite alternate
+}
+.site-footer p{margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;text-shadow:0 1px 6px #04163a80}
+.site-footer span+span:before{content:'|';margin-right:14px;opacity:.55}
+.site-footer a{font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#ffffff80;transition:color .3s}
+.site-footer a:hover{color:#ffe599}
+@keyframes footer-waves{to{background-position:-1800px 42%,1800px 74%}}
+@keyframes footer-twinkle{from{opacity:.2}to{opacity:.6}}
+@media(prefers-reduced-motion:reduce){.site-footer:before,.site-footer:after{animation:none}}
+@media(max-width:520px){.site-footer{font-size:12px}.site-footer p:not(.site-uptime){flex-direction:column;align-items:center}.site-footer span+span:before{display:none}}
+.site-footer .site-uptime{justify-content:center;margin-bottom:6px;font-size:14px}
+@media(max-width:520px){.site-footer .site-uptime{font-size:13px}}

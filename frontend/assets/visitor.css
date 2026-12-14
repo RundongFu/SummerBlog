@@ -55,3 +55,5 @@ html:has(.postcard-dialog[open]){overflow:hidden}
 @media(min-width:761px) and (max-width:980px){.back-top{left:auto;right:clamp(16px,3vw,48px);bottom:150px;translate:none}.back-top-enter-from,.back-top-leave-to{translate:0 14px}}
 @media(max-width:760px){.back-top{bottom:calc(30px + env(safe-area-inset-bottom));z-index:6;padding:8px 13px}}
 @media(max-width:760px){.back-top{padding:10px}.back-top span{display:none}}
+/* 手机上展开的播放器占满底部，暂时收起返回页首按钮。 */
+@media(max-width:760px){.theme-picker:not(.is-compact) ~ .back-top{display:none}}
